@@ -8,19 +8,19 @@ object Dependencies {
     val zio        = "2.1.27"
     val zioJson    = "1.1.3"
     val zioHttp    = "3.12.0"
-    val zioLogging = "2.5.4"
+    val zioLogging = "2.5.5"
     val zioConfig  = "4.1.2"
     val zioSchema  = "1.9.2"
     val zioKafka   = "4.2.0"
 
     // --- HTTP ---
     val http4s  = "0.23.39"
-    val sttp4   = "4.1.3"
-    val tapir   = "1.14.1"
+    val sttp4   = "4.1.5"
+    val tapir   = "1.14.2"
     val jsonRpc = "0.2.0"
 
     // --- JSON ---
-    val jsoniter = "2.43.0"
+    val jsoniter = "2.45.0"
     val circe    = "0.14.17"
 
     // --- FP ---
@@ -68,9 +68,9 @@ object Dependencies {
     val pureconfig = "0.17.11"
 
     // --- Cloud ---
-    val awsV2         = "2.59.5"
+    val awsV2         = "2.59.16"
     val azureIdentity = "1.19.0"
-    val azureKv       = "4.13.0"
+    val azureKv       = "4.13.1"
 
   }
 
