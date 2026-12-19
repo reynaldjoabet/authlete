@@ -1,41 +1,47 @@
-logs
-# macOS
-.DS_Store
-
-# sbt specific
-dist/*
+# sbt
 target/
+dist/*
 lib_managed/
 src_managed/
 project/boot/
 project/plugins/project/
 project/local-plugins.sbt
-.history
-.ensime
-.ensime_cache/
-.sbt-scripted/
 local.sbt
+.history
+.sbt-scripted/
+# SemanticDB for the build definition, written on reload when semanticdbEnabled is set globally
+*.sbt.semanticdb
 
-# Bloop
+# Scala CLI
+/.scala-build
+
+# Build servers (BSP, Bloop)
 .bsp
-
-# VS Code
-.vscode/
+.bloop/
 
 # Metals
-.bloop/
 .metals/
+# Generated in project/ and its nested builds
 metals.sbt
 
-# IDEA
+# ENSIME
+.ensime
+.ensime_cache/
+
+# IntelliJ IDEA
 .idea
 .idea_modules
 /.worksheet/
 
-/.scala-build
+# VS Code
+.vscode/
 
+# Claude Code and MCP
 .claude/
 .mcp.json
 
-# SemanticDB for the build definition, written on reload when semanticdbEnabled is set globally
-*.sbt.semanticdb
+# Logs
+logs
+
+# macOS
+.DS_Store
