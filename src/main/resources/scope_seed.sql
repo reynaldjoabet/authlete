@@ -1,6 +1,6 @@
 -- V20260112__seed_oauth_scopes.sql
 -- Creates auth_scopes table and upserts a canonical scope list (idempotent).
--- Compatible with PostgreSQL 12..19
+-- Written for PostgreSQL 19: uuidv7() and RETURNING old.* need 18 or later.
 --
 -- Runs unchanged under Flyway (which wraps each migration in its own transaction) and under psql.
 -- Transaction control is deliberately left to the runner: an explicit BEGIN/COMMIT here would end
@@ -19,12 +19,14 @@ SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
 
 CREATE TABLE IF NOT EXISTS auth_scopes (
-  -- Identity rather than BIGSERIAL: the sequence is owned by the column, and GENERATED ALWAYS
-  -- rejects hand-written ids that would later collide with generated ones.
-  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  -- Scope names are ASCII protocol tokens compared byte for byte (RFC 6749 section 3.3), so the
-  -- "C" collation matches their semantics and makes the unique index cheaper to compare and
-  -- immune to OS collation-library upgrades.
+  -- uuidv7() values are created in time order, so new rows land at the end of the primary key's
+  -- index instead of at random pages, and the key can be handed out without revealing how many
+  -- scopes exist.
+  id UUID PRIMARY KEY DEFAULT uuidv7(),
+  -- RFC 6749 section 3.3 defines a scope token as case-sensitive printable ASCII, so the "C"
+  -- collation (byte order) matches it and keeps the unique index safe from OS collation-library
+  -- upgrades. The lowercase, dot-separated format below is this server's own convention, a
+  -- narrower rule than the RFC's.
   name TEXT COLLATE "C" NOT NULL UNIQUE
     CONSTRAINT auth_scopes_name_format CHECK (name ~ '^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$'),
   description TEXT,
@@ -44,15 +46,12 @@ COMMENT ON COLUMN auth_scopes.default_entry IS
 COMMENT ON COLUMN auth_scopes.descriptions IS
   'Localized descriptions as a JSON array of {"tag": <BCP 47>, "value": <text>}.';
 
--- The UNIQUE constraint on name already creates a b-tree index on it. Earlier versions of this
--- script added a second, identical one, which only doubled the write cost of every insert and
--- update. Drop it where it exists.
-DROP INDEX IF EXISTS idx_auth_scopes_name;
-
 -- Insert / upsert scopes. Add or remove rows as needed.
 -- Only name and description vary per scope; the remaining columns take the table defaults below.
 -- A scope removed from this list is NOT deleted from the table: tokens and client registrations
 -- may still reference it, so retiring a scope is a deliberate, separate change.
+-- RETURNING lists only the scopes this run inserted or changed, with created = true for new ones,
+-- so a deployment log shows what a seed actually did; an unchanged list returns no rows.
 INSERT INTO auth_scopes (name, description, default_entry, attributes, descriptions)
 SELECT seed.name, seed.description, FALSE, '{}'::jsonb, '[]'::jsonb
 FROM (VALUES
@@ -136,4 +135,5 @@ ON CONFLICT (name) DO UPDATE
   -- per row per deploy, plus WAL, plus an updated_at that no longer means "content changed".
   WHERE (auth_scopes.description, auth_scopes.default_entry, auth_scopes.attributes, auth_scopes.descriptions)
         IS DISTINCT FROM
-        (EXCLUDED.description, EXCLUDED.default_entry, EXCLUDED.attributes, EXCLUDED.descriptions);
+        (EXCLUDED.description, EXCLUDED.default_entry, EXCLUDED.attributes, EXCLUDED.descriptions)
+RETURNING auth_scopes.name, old.id IS NULL AS created;
