@@ -7,10 +7,11 @@
 # ---------------------------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------------------------
-# The sbt in this tag is only the launcher; it reads project/build.properties and fetches the 2.0.8
-# the project pins. The JDK version is what matters, and it must be at least the
+# The sbt in this tag is only the launcher; it reads project/build.properties and fetches the sbt
+# version the project pins. The JDK version is what matters, and it must be at least the
 # -java-output-version in scalacOptions (17).
-FROM sbtscala/scala-sbt:eclipse-temurin-21.0.12_8_2.x AS build
+# Pinned by tag and digest; Dependabot (package-ecosystem: docker) proposes new ones.
+FROM sbtscala/scala-sbt:eclipse-temurin-21.0.13.1_2_2.x@sha256:8aa44b69612929a6f5ab2a5f824e1e65cb982fe469cf32aeba683c59e39f6fb4 AS build
 
 WORKDIR /build
 
@@ -33,7 +34,8 @@ RUN sbt assembly
 # Runtime
 # ---------------------------------------------------------------------------------------------
 # JRE, not JDK: nothing compiles at runtime, and the smaller image carries less to patch.
-FROM eclipse-temurin:21-jre-jammy AS runtime
+# Pinned by tag and digest, like the build stage.
+FROM eclipse-temurin:21.0.13.1_2-jre-jammy@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f AS runtime
 
 # Unprivileged, no home directory, no login shell. The process reads its jar and binds a port; it
 # writes nothing to disk.
