@@ -27,3 +27,31 @@ updates:
       sbt-security:
         applies-to: security-updates
         patterns: ["*"]
+
+  # The base images in Dockerfile, pinned by tag and digest.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 1
+    labels:
+      - dependencies
+    commit-message:
+      prefix: build(deps)
+
+  # Actions are referenced by major tag (actions/checkout@v7), so this proposes new major versions.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 1
+    labels:
+      - dependencies
+    commit-message:
+      prefix: build(deps)
