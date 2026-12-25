@@ -34,54 +34,57 @@ final case class Principal3(
 
 /**
   * RFC6750-ish auth errors
+  *
+  * Each case fixes what the caller is told: the OAuth `error` code and a constant description.
+  * `InvalidToken.reason` says which check refused the token, for the log only. It is built from the
+  * token itself (its `kid`) and from parser exception messages, so it never reaches the response,
+  * where it would both tell an attacker which check to work around and let them write into a
+  * header.
   */
-sealed trait AuthError {
+enum AuthError(val status: Status, val code: String, val description: String) derives CanEqual {
 
-  def status: Status
-  def wwwAuthenticate: String
-  def message: String
+  case MissingBearer
+      extends AuthError(Status.Unauthorized, "invalid_request", "A bearer access token is required")
 
-  def toResponse: IO[Response[IO]] =
-    Response[IO](status)
-      .putHeaders(Header.Raw(ci"WWW-Authenticate", wwwAuthenticate))
-      .withEntity(s"""{"error":"${status.code}","message":"$message"}""")
-      .pure[IO]
+  case InvalidToken(reason: String)
+      extends AuthError(Status.Unauthorized, "invalid_token", "The access token is not valid")
 
-}
+  case InsufficientScope(required: Set[String])
+      extends AuthError(
+        Status.Forbidden,
+        "insufficient_scope",
+        "The access token lacks a required scope"
+      )
 
-object AuthError {
-
-  case object MissingBearer extends AuthError {
-
-    val status = Status.Unauthorized
-
-    val wwwAuthenticate =
-      """Bearer error="invalid_request", error_description="Missing Authorization: Bearer" """
-
-    val message = "Missing Authorization: Bearer token"
-
+  /**
+    * The `WWW-Authenticate` challenge. Only `required` scopes are echoed, and those come from this
+    * server's own route definitions, not from the request.
+    */
+  def wwwAuthenticate: String = {
+    val scope = this match {
+      case InsufficientScope(required)     => s""", scope="${required.toList.sorted.mkString(" ")}""""
+      case MissingBearer | InvalidToken(_) => ""
+    }
+    s"""Bearer error="$code", error_description="$description"$scope"""
   }
 
-  final case class InvalidToken(reason: String) extends AuthError {
-
-    val status = Status.Unauthorized
-
-    val wwwAuthenticate =
-      s"""Bearer error="invalid_token", error_description="${reason.replace("\"", "'")}" """
-
-    val message = s"Invalid token: $reason"
-
-  }
-
-  final case class InsufficientScope(required: Set[String]) extends AuthError {
-
-    val status = Status.Forbidden
-
-    val wwwAuthenticate =
-      s"""Bearer error="insufficient_scope", scope="${required.mkString(" ")}" """
-
-    val message = s"Missing required scopes: ${required.mkString(", ")}"
-
+  def toResponse: IO[Response[IO]] = {
+    val logged = this match {
+      // Single-line and bounded, because the reason carries text from the token.
+      case InvalidToken(reason) =>
+        logging
+          .Log[IO]
+          .warn(s"Bearer token refused: ${reason.map(c => if (c.isControl) ' ' else c).take(300)}")
+      case MissingBearer | InsufficientScope(_) => IO.unit
+    }
+    logged.as(
+      http.ResponseUtil.oauthError[IO](
+        status,
+        code,
+        description,
+        Header.Raw(ci"WWW-Authenticate", wwwAuthenticate) :: http.ResponseUtil.NoStoreJson
+      )
+    )
   }
 
 }
