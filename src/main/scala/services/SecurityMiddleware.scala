@@ -94,11 +94,18 @@ enum AuthError(val status: Status, val code: String, val description: String) de
   *   - TTL caching
   *   - single-flight refresh (Semaphore)
   *   - stale-while-revalidate fallback (use last good keys if refresh fails)
+  *   - at most one fetch per [[JwksProvider.MinRefreshInterval]] that the TTL did not ask for
+  *
+  * The last point is what keeps an unknown `kid` from being an amplifier. The `kid` is chosen by
+  * whoever sends the token, before its signature can be checked, so without a limit every forged
+  * token with an invented `kid` would cost a round trip to the IdP, and a stream of them would make
+  * this server hammer the IdP on the attacker's behalf.
   */
 final class JwksProvider private (
     cfg: JwtConfig,
     client: org.http4s.client.Client[IO],
     state: Ref[IO, Option[JwksProvider.CacheState]],
+    lastFetch: Ref[IO, Option[Instant]],
     refreshLock: Semaphore[IO]
 ) {
 
@@ -115,10 +122,28 @@ final class JwksProvider private (
     }
 
   /**
-    * Force refresh (e.g. on unknown kid)
+    * Fetch now, unless a fetch started less than [[MinRefreshInterval]] ago. Errors propagate, for
+    * the startup warm-up to report.
     */
-  def refreshNow: IO[Unit] = refresh(force = true).void
+  def refreshNow: IO[Unit] = refreshIfDue(force = true)
 
+  /**
+    * Look for a key the cache does not have, as on key rotation. Limited like [[refreshNow]]; a
+    * failure is logged and the old keys stay, so the token is refused as having an unknown `kid`
+    * rather than the request failing.
+    */
+  def refreshForUnknownKid: IO[Unit] =
+    refreshNow.handleErrorWith { error =>
+      logging
+        .Log[IO]
+        .warn(s"JWKS refresh for an unknown kid failed; keeping the current keys: $error")
+    }
+
+  /**
+    * What to serve is decided after the refresh attempt, from the state as it then is: our fetch,
+    * one another request made while we waited for the lock, or none. Stale keys are served only
+    * until `staleUntil`, never past it, whatever the refresh did.
+    */
   private def getJwkSet: IO[JWKSet] =
     for {
       now    <- IO.realTimeInstant
@@ -127,36 +152,40 @@ final class JwksProvider private (
                   case Some(cs) if now.isBefore(cs.freshUntil) =>
                     IO.pure(cs.jwkSet)
 
-                  case Some(cs) =>
-                    // stale-while-revalidate: try refresh, but if it fails and still within maxStale, use stale keys
-                    refresh(force = false).handleErrorWith { e =>
-                      if (now.isBefore(cs.staleUntil)) IO.pure(cs.jwkSet)
-                      else IO.raiseError(e)
+                  case _ =>
+                    refreshIfDue(force = false).attempt.flatMap { refreshed =>
+                      state.get.flatMap {
+                        case Some(cs) if now.isBefore(cs.staleUntil) => IO.pure(cs.jwkSet)
+                        case _                                       =>
+                          IO.raiseError(refreshed.left.getOrElse(JwksUnavailable))
+                      }
                     }
-
-                  case None =>
-                    refresh(force = true)
                 }
     } yield jwkSet
 
-  private def refresh(force: Boolean): IO[JWKSet] =
-    refreshLock.permit
-      .use { _ =>
-        for {
-          now <- IO.realTimeInstant
-          cur <- state.get
-          // double-check: maybe someone refreshed while we waited
-          shouldRefresh = force || cur.forall(cs => now.isAfter(cs.freshUntil))
-          jwkSet       <-
-            if (!shouldRefresh) IO.pure(cur.get.jwkSet)
-            else
-              fetchJwks.map { set =>
-                val freshUntil = now.plusSeconds(cfg.jwksTtl.toSeconds)
-                val staleUntil = now.plusSeconds((cfg.jwksTtl + cfg.jwksMaxStale).toSeconds)
-                state.set(Some(CacheState(set, freshUntil, staleUntil))).as(set)
-              }.flatten
-        } yield jwkSet
-      }
+  /**
+    * Fetches when the cache is empty or past its TTL (or always, with `force`), but never twice
+    * within [[MinRefreshInterval]]: a request that waited for the lock while another fetched finds
+    * that fetch recent and uses its result. The attempt is recorded before the fetch, so a failing
+    * IdP is not retried by every waiting request either.
+    */
+  private def refreshIfDue(force: Boolean): IO[Unit] =
+    refreshLock.permit.use { _ =>
+      for {
+        now    <- IO.realTimeInstant
+        cur    <- state.get
+        last   <- lastFetch.get
+        recent  = last.exists(at => now.isBefore(at.plusMillis(MinRefreshInterval.toMillis)))
+        expired = cur.forall(cs => !now.isBefore(cs.freshUntil))
+        _      <- if (recent || !(force || expired)) IO.unit
+             else
+               lastFetch.set(Some(now)) *> fetchJwks.flatMap { set =>
+                 val freshUntil = now.plusSeconds(cfg.jwksTtl.toSeconds)
+                 val staleUntil = now.plusSeconds((cfg.jwksTtl + cfg.jwksMaxStale).toSeconds)
+                 state.set(Some(CacheState(set, freshUntil, staleUntil)))
+               }
+      } yield ()
+    }
 
   private def fetchJwks: IO[JWKSet] =
     client
@@ -171,11 +200,31 @@ object JwksProvider {
 
   final case class CacheState(jwkSet: JWKSet, freshUntil: Instant, staleUntil: Instant)
 
+  /**
+    * The shortest gap between two fetches. Our own number, not one from a standard: it bounds what
+    * invented `kid`s can cost the IdP to one request per 30 seconds per instance, and it is how
+    * long a key the IdP has only just published may be refused when a fetch happened shortly
+    * before. It also sets a floor under a `jwks-ttl` below 30 seconds.
+    */
+  val MinRefreshInterval: FiniteDuration = 30.seconds
+
+  /**
+    * Neither fresh nor usable stale keys, and no fetch was due to try for new ones.
+    */
+  case object JwksUnavailable
+      extends RuntimeException(
+        "No usable JWKS: none cached, and the last fetch was too recent to retry"
+      )
+      with scala.util.control.NoStackTrace
+
   def resource(cfg: JwtConfig, client: org.http4s.client.Client[IO]): Resource[IO, JwksProvider] =
     for {
-      ref <- Resource.eval(Ref.of[IO, Option[CacheState]](None))
-      sem <- Resource.eval(Semaphore[IO](5))
-    } yield new JwksProvider(cfg, client, ref, sem)
+      ref  <- Resource.eval(Ref.of[IO, Option[CacheState]](None))
+      last <- Resource.eval(Ref.of[IO, Option[Instant]](None))
+      // One permit: the single flight the class comment promises. With more, concurrent
+      // requests on an expired cache each made their own fetch.
+      sem <- Resource.eval(Semaphore[IO](1))
+    } yield new JwksProvider(cfg, client, ref, last, sem)
 
 }
 
@@ -228,7 +277,7 @@ final class JwtVerifier(cfg: JwtConfig, jwks: JwksProvider) {
 
                     case None =>
                       // key rotation scenario: refresh and try once more
-                      jwks.refreshNow *> jwks
+                      jwks.refreshForUnknownKid *> jwks
                         .getKey(kid)
                         .flatMap {
                           case Some(rsaKey2) =>

@@ -62,6 +62,7 @@ lazy val root = (project in file("."))
       jsoniterCirce,
       munit,
       munitCatsEffect,
+      catsEffectTestkit,
       nimbusJoseJwt,
       nimbusOauth2Oidc,
       jwtCirce,

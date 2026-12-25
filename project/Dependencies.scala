@@ -313,6 +313,11 @@ object Dependencies {
   lazy val munitCatsEffect =
     "org.typelevel" %% "munit-cats-effect" % Version.munitCatsEffect % Test
 
+  // TestControl: runs an IO on a virtual clock, so a test can step past a time limit without
+  // sleeping. Same version as cats-effect, which it must match.
+  lazy val catsEffectTestkit =
+    "org.typelevel" %% "cats-effect-testkit" % Version.catsEffect % Test
+
   // Tasks
   // Seq[File] (not Unit) so it can feed Compile / sourceGenerators directly:
   // it returns the files openApiGenerate wrote.
