@@ -309,9 +309,8 @@ final case class TokenExchangeResult(
 /**
   * Token exchange errors per RFC 8693.
   */
-sealed trait TokenExchangeError {
+enum TokenExchangeError(val code: String, val status: Status) derives CanEqual {
 
-  def code: String
   def description: String
 
   /**
@@ -320,66 +319,39 @@ sealed trait TokenExchangeError {
   def toJson: String =
     s"""{"error": "$code", "error_description": "$description"}"""
 
-  def toResponse[F[_]: Concurrent]: Response[F] = {
-    val status = this match {
-      case _: TokenExchangeError.InvalidRequest       => Status.BadRequest
-      case _: TokenExchangeError.InvalidClient        => Status.Unauthorized
-      case _: TokenExchangeError.InvalidGrant         => Status.BadRequest
-      case _: TokenExchangeError.UnauthorizedClient   => Status.BadRequest
-      case _: TokenExchangeError.UnsupportedTokenType => Status.BadRequest
-      case _: TokenExchangeError.InvalidScope         => Status.BadRequest
-      case _: TokenExchangeError.AccessDenied         => Status.Forbidden
-      case _: TokenExchangeError.ServerError          => Status.InternalServerError
-      case _: TokenExchangeError.UnidentifiableClient => Status.BadRequest
-      case _: TokenExchangeError.SubjectNotFound      => Status.BadRequest
-    }
+  def toResponse[F[_]: Concurrent]: Response[F] =
     Response[F](status)
       .withEntity(toJson)
       .withContentType(`Content-Type`(MediaType.application.json))
-  }
 
-}
+  case InvalidRequest(description: String)
+      extends TokenExchangeError("invalid_request", Status.BadRequest)
 
-object TokenExchangeError {
+  case InvalidClient(description: String)
+      extends TokenExchangeError("invalid_client", Status.Unauthorized)
 
-  final case class InvalidRequest(description: String) extends TokenExchangeError {
-    val code = "invalid_request"
-  }
+  case InvalidGrant(description: String)
+      extends TokenExchangeError("invalid_grant", Status.BadRequest)
 
-  final case class InvalidClient(description: String) extends TokenExchangeError {
-    val code = "invalid_client"
-  }
+  case UnauthorizedClient(description: String)
+      extends TokenExchangeError("unauthorized_client", Status.BadRequest)
 
-  final case class InvalidGrant(description: String) extends TokenExchangeError {
-    val code = "invalid_grant"
-  }
+  case UnsupportedTokenType(description: String)
+      extends TokenExchangeError("unsupported_token_type", Status.BadRequest)
 
-  final case class UnauthorizedClient(description: String) extends TokenExchangeError {
-    val code = "unauthorized_client"
-  }
+  case InvalidScope(description: String)
+      extends TokenExchangeError("invalid_scope", Status.BadRequest)
 
-  final case class UnsupportedTokenType(description: String) extends TokenExchangeError {
-    val code = "unsupported_token_type"
-  }
+  case AccessDenied(description: String)
+      extends TokenExchangeError("access_denied", Status.Forbidden)
 
-  final case class InvalidScope(description: String) extends TokenExchangeError {
-    val code = "invalid_scope"
-  }
+  case ServerError(description: String)
+      extends TokenExchangeError("server_error", Status.InternalServerError)
 
-  final case class AccessDenied(description: String) extends TokenExchangeError {
-    val code = "access_denied"
-  }
+  case UnidentifiableClient(description: String)
+      extends TokenExchangeError("invalid_client", Status.BadRequest)
 
-  final case class ServerError(description: String) extends TokenExchangeError {
-    val code = "server_error"
-  }
-
-  final case class UnidentifiableClient(description: String) extends TokenExchangeError {
-    val code = "invalid_client"
-  }
-
-  final case class SubjectNotFound(description: String) extends TokenExchangeError {
-    val code = "invalid_grant"
-  }
+  case SubjectNotFound(description: String)
+      extends TokenExchangeError("invalid_grant", Status.BadRequest)
 
 }

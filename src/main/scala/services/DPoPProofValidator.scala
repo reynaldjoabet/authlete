@@ -61,64 +61,28 @@ final case class DPoPProofValidationResult(
     payload: Map[String, Json] = Map.empty
 )
 
-sealed trait DPoPError {
+enum DPoPError(val description: String) derives CanEqual {
 
-  def description: String
   def errorCode: String = "invalid_dpop_proof"
 
-}
+  case MissingProofToken     extends DPoPError("Missing DPoP proof value.")
+  case MalformedToken        extends DPoPError("Malformed DPoP token.")
+  case InvalidTyp            extends DPoPError("Invalid 'typ' value.")
+  case InvalidAlg            extends DPoPError("Invalid 'alg' value.")
+  case InvalidJwk            extends DPoPError("Invalid 'jwk' value.")
+  case JwkContainsPrivateKey extends DPoPError("'jwk' value contains a private key.")
+  case InvalidSignature      extends DPoPError("Invalid signature on DPoP token.")
+  case InvalidJti            extends DPoPError("Invalid 'jti' value.")
+  case InvalidHtm            extends DPoPError("Invalid 'htm' value.")
+  case InvalidHtu            extends DPoPError("Invalid 'htu' value.")
+  case MissingIat            extends DPoPError("Missing 'iat' value.")
+  case InvalidAth            extends DPoPError("Invalid 'ath' value.")
+  case MissingCnf            extends DPoPError("Missing 'cnf' value.")
+  case InvalidCnf            extends DPoPError("Invalid 'cnf' value.")
+  case TokenExpired          extends DPoPError("DPoP proof token has expired.")
+  case ReplayDetected        extends DPoPError("Detected replay of DPoP proof token.")
 
-object DPoPError {
-
-  case object MissingProofToken extends DPoPError {
-    val description = "Missing DPoP proof value."
-  }
-  case object MalformedToken extends DPoPError {
-    val description = "Malformed DPoP token."
-  }
-  case object InvalidTyp extends DPoPError {
-    val description = "Invalid 'typ' value."
-  }
-  case object InvalidAlg extends DPoPError {
-    val description = "Invalid 'alg' value."
-  }
-  case object InvalidJwk extends DPoPError {
-    val description = "Invalid 'jwk' value."
-  }
-  case object JwkContainsPrivateKey extends DPoPError {
-    val description = "'jwk' value contains a private key."
-  }
-  case object InvalidSignature extends DPoPError {
-    val description = "Invalid signature on DPoP token."
-  }
-  case object InvalidJti extends DPoPError {
-    val description = "Invalid 'jti' value."
-  }
-  case object InvalidHtm extends DPoPError {
-    val description = "Invalid 'htm' value."
-  }
-  case object InvalidHtu extends DPoPError {
-    val description = "Invalid 'htu' value."
-  }
-  case object MissingIat extends DPoPError {
-    val description = "Missing 'iat' value."
-  }
-  case object InvalidAth extends DPoPError {
-    val description = "Invalid 'ath' value."
-  }
-  case object MissingCnf extends DPoPError {
-    val description = "Missing 'cnf' value."
-  }
-  case object InvalidCnf extends DPoPError {
-    val description = "Invalid 'cnf' value."
-  }
-  case object TokenExpired extends DPoPError {
-    val description = "DPoP proof token has expired."
-  }
-  case object ReplayDetected extends DPoPError {
-    val description = "Detected replay of DPoP proof token."
-  }
-  final case class Custom(description: String) extends DPoPError
+  case Custom(detail: String) extends DPoPError(detail)
 
 }
 

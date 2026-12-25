@@ -128,161 +128,63 @@ object DpopService {
   /**
     * DPoP errors following RFC 9449 error responses.
     */
-  sealed trait DPoPError {
+  enum DPoPError(val code: String, val description: String) derives CanEqual {
 
-    def code: String
-    def description: String
+    case MissingProof extends DPoPError("invalid_dpop_proof", "DPoP proof is missing")
 
-  }
+    case MultipleProofs
+        extends DPoPError("invalid_dpop_proof", "Multiple DPoP proof headers are not allowed")
 
-  object DPoPError {
+    case InvalidJwt extends DPoPError("invalid_dpop_proof", "DPoP proof is not a valid JWT")
 
-    case object MissingProof extends DPoPError {
+    case InvalidTyp extends DPoPError("invalid_dpop_proof", "DPoP proof typ must be 'dpop+jwt'")
 
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof is missing"
+    case UnsupportedAlgorithm(alg: String)
+        extends DPoPError("invalid_dpop_proof", s"Unsupported algorithm: $alg")
 
-    }
+    case MissingJwk extends DPoPError("invalid_dpop_proof", "DPoP proof header must contain jwk")
 
-    case object MultipleProofs extends DPoPError {
+    case PrivateKeyInJwk
+        extends DPoPError("invalid_dpop_proof", "JWK must not contain private key material")
 
-      val code        = "invalid_dpop_proof"
-      val description = "Multiple DPoP proof headers are not allowed"
+    case InvalidSignature
+        extends DPoPError("invalid_dpop_proof", "DPoP proof signature verification failed")
 
-    }
+    case MissingJti extends DPoPError("invalid_dpop_proof", "DPoP proof must contain jti claim")
 
-    case object InvalidJwt extends DPoPError {
+    case MissingHtm extends DPoPError("invalid_dpop_proof", "DPoP proof must contain htm claim")
 
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof is not a valid JWT"
+    case MissingHtu extends DPoPError("invalid_dpop_proof", "DPoP proof must contain htu claim")
 
-    }
+    case MissingIat extends DPoPError("invalid_dpop_proof", "DPoP proof must contain iat claim")
 
-    case object InvalidTyp extends DPoPError {
+    case MethodMismatch(expected: String, actual: String)
+        extends DPoPError(
+          "invalid_dpop_proof",
+          s"HTTP method mismatch: expected '$expected', got '$actual'"
+        )
 
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof typ must be 'dpop+jwt'"
+    case UriMismatch(expected: String, actual: String)
+        extends DPoPError("invalid_dpop_proof", s"HTTP URI mismatch")
 
-    }
+    case Expired extends DPoPError("invalid_dpop_proof", "DPoP proof has expired")
 
-    final case class UnsupportedAlgorithm(alg: String) extends DPoPError {
+    case NotYetValid extends DPoPError("invalid_dpop_proof", "DPoP proof is not yet valid")
 
-      val code        = "invalid_dpop_proof"
-      val description = s"Unsupported algorithm: $alg"
+    case ReplayDetected extends DPoPError("invalid_dpop_proof", "DPoP proof has been used before")
 
-    }
+    case NonceMismatch(expected: String) extends DPoPError("use_dpop_nonce", s"DPoP nonce required")
 
-    case object MissingJwk extends DPoPError {
+    case MissingAth
+        extends DPoPError(
+          "invalid_dpop_proof",
+          "DPoP proof must contain ath claim for access token binding"
+        )
 
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof header must contain jwk"
+    case AthMismatch extends DPoPError("invalid_dpop_proof", "Access token hash mismatch")
 
-    }
-
-    case object PrivateKeyInJwk extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "JWK must not contain private key material"
-
-    }
-
-    case object InvalidSignature extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof signature verification failed"
-
-    }
-
-    case object MissingJti extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof must contain jti claim"
-
-    }
-
-    case object MissingHtm extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof must contain htm claim"
-
-    }
-
-    case object MissingHtu extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof must contain htu claim"
-
-    }
-
-    case object MissingIat extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof must contain iat claim"
-
-    }
-
-    final case class MethodMismatch(expected: String, actual: String) extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = s"HTTP method mismatch: expected '$expected', got '$actual'"
-
-    }
-
-    final case class UriMismatch(expected: String, actual: String) extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = s"HTTP URI mismatch"
-
-    }
-
-    case object Expired extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof has expired"
-
-    }
-
-    case object NotYetValid extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof is not yet valid"
-
-    }
-
-    case object ReplayDetected extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof has been used before"
-
-    }
-
-    final case class NonceMismatch(expected: String) extends DPoPError {
-
-      val code        = "use_dpop_nonce"
-      val description = s"DPoP nonce required"
-
-    }
-
-    case object MissingAth extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "DPoP proof must contain ath claim for access token binding"
-
-    }
-
-    case object AthMismatch extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "Access token hash mismatch"
-
-    }
-
-    final case class ThumbprintMismatch(expected: String, actual: String) extends DPoPError {
-
-      val code        = "invalid_dpop_proof"
-      val description = "JWK thumbprint does not match token binding"
-
-    }
+    case ThumbprintMismatch(expected: String, actual: String)
+        extends DPoPError("invalid_dpop_proof", "JWK thumbprint does not match token binding")
 
   }
 

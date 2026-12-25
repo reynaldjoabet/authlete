@@ -95,76 +95,54 @@ object JwtValidator {
   /**
     * JSON value ADT for raw claim access.
     */
-  sealed trait JsonValue
+  enum JsonValue derives CanEqual {
 
-  object JsonValue {
-
-    case class Str(value: String)                 extends JsonValue
-    case class Num(value: Double)                 extends JsonValue
-    case class Bool(value: Boolean)               extends JsonValue
-    case class Arr(value: List[JsonValue])        extends JsonValue
-    case class Obj(value: Map[String, JsonValue]) extends JsonValue
-    case object Null                              extends JsonValue
+    case Str(value: String)
+    case Num(value: Double)
+    case Bool(value: Boolean)
+    case Arr(value: List[JsonValue])
+    case Obj(value: Map[String, JsonValue])
+    case Null
 
   }
 
   /**
     * JWT Audience - can be a single string or array of strings.
     */
-  sealed trait Audience {
+  enum Audience derives CanEqual {
 
-    def contains(value: String): Boolean
-    def values: List[String]
-
-  }
-
-  object Audience {
-
-    final case class Single(value: String) extends Audience {
-
-      def contains(v: String): Boolean = value == v
-      def values: List[String]         = List(value)
-
+    def contains(v: String): Boolean = this match {
+      case Single(value)       => value == v
+      case Multiple(audiences) => audiences.contains(v)
     }
 
-    final case class Multiple(audiences: List[String]) extends Audience {
-
-      def contains(v: String): Boolean = audiences.contains(v)
-      def values: List[String]         = audiences
-
+    def values: List[String] = this match {
+      case Single(value)       => List(value)
+      case Multiple(audiences) => audiences
     }
+
+    case Single(value: String)
+    case Multiple(audiences: List[String])
 
   }
 
   /**
     * JSON Web Key (JWK) for signature verification.
     */
-  sealed trait JWK {
+  enum JWK derives CanEqual {
 
-    def kty: String
     def kid: Option[String]
     def use: Option[String]
     def alg: Option[String]
-    def toPublicKey: Either[JwtError, PublicKey]
 
-  }
+    def kty: String = this match {
+      case RSA(_, _, _, _, _)   => "RSA"
+      case EC(_, _, _, _, _, _) => "EC"
+      case OKP(_, _, _, _, _)   => "OKP"
+    }
 
-  object JWK {
-
-    /**
-      * RSA Public Key.
-      */
-    final case class RSA(
-        n: String,
-        e: String,
-        kid: Option[String] = None,
-        use: Option[String] = None,
-        alg: Option[String] = None
-    ) extends JWK {
-
-      val kty: String = "RSA"
-
-      def toPublicKey: Either[JwtError, PublicKey] =
+    def toPublicKey: Either[JwtError, PublicKey] = this match {
+      case RSA(n, e, _, _, _) =>
         try {
           val modulus  = new BigInteger(1, Base64.getUrlDecoder.decode(n))
           val exponent = new BigInteger(1, Base64.getUrlDecoder.decode(e))
@@ -176,23 +154,7 @@ object JwtValidator {
             Left(JwtError.InvalidKey(s"Failed to parse RSA key: ${e.getMessage}"))
         }
 
-    }
-
-    /**
-      * Elliptic Curve Public Key.
-      */
-    final case class EC(
-        crv: String,
-        x: String,
-        y: String,
-        kid: Option[String] = None,
-        use: Option[String] = None,
-        alg: Option[String] = None
-    ) extends JWK {
-
-      val kty: String = "EC"
-
-      def toPublicKey: Either[JwtError, PublicKey] =
+      case EC(crv, x, y, _, _, _) =>
         try {
           val xBytes = Base64.getUrlDecoder.decode(x)
           val yBytes = Base64.getUrlDecoder.decode(y)
@@ -224,25 +186,43 @@ object JwtValidator {
           case e: Exception => Left(JwtError.InvalidKey(s"Failed to parse EC key: ${e.getMessage}"))
         }
 
+      case OKP(_, _, _, _, _) =>
+        Left(JwtError.UnsupportedAlgorithm("EdDSA/OKP keys require additional library support"))
     }
+
+    /**
+      * RSA Public Key.
+      */
+    case RSA(
+        n: String,
+        e: String,
+        kid: Option[String] = None,
+        use: Option[String] = None,
+        alg: Option[String] = None
+    )
+
+    /**
+      * Elliptic Curve Public Key.
+      */
+    case EC(
+        crv: String,
+        x: String,
+        y: String,
+        kid: Option[String] = None,
+        use: Option[String] = None,
+        alg: Option[String] = None
+    )
 
     /**
       * Octet Key Pair (for EdDSA).
       */
-    final case class OKP(
+    case OKP(
         crv: String,
         x: String,
         kid: Option[String] = None,
         use: Option[String] = None,
         alg: Option[String] = None
-    ) extends JWK {
-
-      val kty: String = "OKP"
-
-      def toPublicKey: Either[JwtError, PublicKey] =
-        Left(JwtError.UnsupportedAlgorithm("EdDSA/OKP keys require additional library support"))
-
-    }
+    )
 
   }
 
@@ -285,129 +265,56 @@ object JwtValidator {
   // Error Types
   // ============================================================================
 
-  sealed trait JwtError {
+  enum JwtError(val code: String, val description: String) derives CanEqual {
 
-    def code: String
-    def description: String
+    case MalformedToken
+        extends JwtError(
+          "invalid_token",
+          "Token is malformed (must have 3 parts separated by dots)"
+        )
 
-  }
+    case InvalidBase64
+        extends JwtError("invalid_token", "Token contains invalid base64url encoding")
 
-  object JwtError {
+    case InvalidHeader extends JwtError("invalid_token", "Token header is invalid JSON")
 
-    case object MalformedToken extends JwtError {
+    case InvalidPayload extends JwtError("invalid_token", "Token payload is invalid JSON")
 
-      val code        = "invalid_token"
-      val description = "Token is malformed (must have 3 parts separated by dots)"
+    case MissingAlgorithm extends JwtError("invalid_token", "Token header missing 'alg' claim")
 
-    }
+    case UnsupportedAlgorithm(alg: String)
+        extends JwtError("invalid_token", s"Unsupported algorithm: $alg")
 
-    case object InvalidBase64 extends JwtError {
+    case AlgorithmNone extends JwtError("invalid_token", "Algorithm 'none' is not allowed")
 
-      val code        = "invalid_token"
-      val description = "Token contains invalid base64url encoding"
+    case SignatureVerificationFailed
+        extends JwtError("invalid_token", "Token signature verification failed")
 
-    }
+    case TokenExpired extends JwtError("invalid_token", "Token has expired")
 
-    case object InvalidHeader extends JwtError {
+    case TokenNotYetValid extends JwtError("invalid_token", "Token is not yet valid (nbf claim)")
 
-      val code        = "invalid_token"
-      val description = "Token header is invalid JSON"
+    case TokenIssuedInFuture
+        extends JwtError("invalid_token", "Token was issued in the future (iat claim)")
 
-    }
+    case InvalidIssuer(expected: String, actual: Option[String])
+        extends JwtError(
+          "invalid_token",
+          s"Invalid issuer: expected '$expected', got '${actual.getOrElse("none")}'"
+        )
 
-    case object InvalidPayload extends JwtError {
+    case InvalidAudience(expected: String, actual: Option[Audience])
+        extends JwtError(
+          "invalid_token",
+          s"Invalid audience: expected '$expected', got '${actual.map(_.values.mkString(", ")).getOrElse("none")}'"
+        )
 
-      val code        = "invalid_token"
-      val description = "Token payload is invalid JSON"
+    case InvalidKey(reason: String) extends JwtError("invalid_token", s"Invalid key: $reason")
 
-    }
+    case KeyNotFound
+        extends JwtError("invalid_token", "No suitable key found for token verification")
 
-    case object MissingAlgorithm extends JwtError {
-
-      val code        = "invalid_token"
-      val description = "Token header missing 'alg' claim"
-
-    }
-
-    final case class UnsupportedAlgorithm(alg: String) extends JwtError {
-
-      val code        = "invalid_token"
-      val description = s"Unsupported algorithm: $alg"
-
-    }
-
-    case object AlgorithmNone extends JwtError {
-
-      val code        = "invalid_token"
-      val description = "Algorithm 'none' is not allowed"
-
-    }
-
-    case object SignatureVerificationFailed extends JwtError {
-
-      val code        = "invalid_token"
-      val description = "Token signature verification failed"
-
-    }
-
-    case object TokenExpired extends JwtError {
-
-      val code        = "invalid_token"
-      val description = "Token has expired"
-
-    }
-
-    case object TokenNotYetValid extends JwtError {
-
-      val code        = "invalid_token"
-      val description = "Token is not yet valid (nbf claim)"
-
-    }
-
-    case object TokenIssuedInFuture extends JwtError {
-
-      val code        = "invalid_token"
-      val description = "Token was issued in the future (iat claim)"
-
-    }
-
-    final case class InvalidIssuer(expected: String, actual: Option[String]) extends JwtError {
-
-      val code        = "invalid_token"
-      val description = s"Invalid issuer: expected '$expected', got '${actual.getOrElse("none")}'"
-
-    }
-
-    final case class InvalidAudience(expected: String, actual: Option[Audience]) extends JwtError {
-
-      val code = "invalid_token"
-
-      val description = s"Invalid audience: expected '$expected', got '${actual
-          .map(_.values.mkString(", "))
-          .getOrElse("none")}'"
-
-    }
-
-    final case class InvalidKey(reason: String) extends JwtError {
-
-      val code        = "invalid_token"
-      val description = s"Invalid key: $reason"
-
-    }
-
-    case object KeyNotFound extends JwtError {
-
-      val code        = "invalid_token"
-      val description = "No suitable key found for token verification"
-
-    }
-
-    final case class ValidationFailed(reason: String) extends JwtError {
-
-      val code        = "invalid_token"
-      val description = reason
-
-    }
+    case ValidationFailed(reason: String) extends JwtError("invalid_token", reason)
 
   }
 

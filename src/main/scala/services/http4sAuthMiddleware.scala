@@ -65,11 +65,10 @@ final case class JwtCfg(
     requiredTyp: Option[JOSEObjectType] = Some(new JOSEObjectType("at+jwt"))
 )
 
-sealed trait AuthError2 { def message: String }
-object AuthError2       {
+enum AuthError2(val message: String) derives CanEqual {
 
-  case object MissingBearer                      extends AuthError2 { val message = "Missing bearer token" }
-  final case class InvalidToken(message: String) extends AuthError2
+  case MissingBearer                extends AuthError2("Missing bearer token")
+  case InvalidToken(reason: String) extends AuthError2(reason)
 
 }
 

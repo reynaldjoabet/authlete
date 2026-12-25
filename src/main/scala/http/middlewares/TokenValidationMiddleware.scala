@@ -106,101 +106,74 @@ object TokenValidationMiddleware {
   /**
     * Token validation errors with RFC 6750 compliant error codes.
     */
-  sealed trait TokenError {
+  enum TokenError(val code: String, val description: String, val httpStatus: Status)
+      derives CanEqual {
 
-    def code: String
-    def description: String
-    def httpStatus: Status
-    def wwwAuthenticateHeader(realm: String): String
-
-  }
-
-  object TokenError {
+    def wwwAuthenticateHeader(realm: String): String = this match {
+      case InsufficientScope(requiredScopes) =>
+        s"""Bearer realm="$realm", error="$code", error_description="$description", scope="${requiredScopes
+            .mkString(" ")}""""
+      case InvalidDPoP(_) =>
+        s"""DPoP realm="$realm", error="$code", error_description="$description""""
+      case MissingToken | InvalidToken | ServiceError(_) | SubjectMismatch =>
+        s"""Bearer realm="$realm", error="$code", error_description="$description""""
+    }
 
     /**
       * Token is missing from the request.
       */
-    case object MissingToken extends TokenError {
-
-      val code: String        = "invalid_request"
-      val description: String = "Access token is missing"
-      val httpStatus: Status  = Status.BadRequest
-
-      def wwwAuthenticateHeader(realm: String): String =
-        s"""Bearer realm="$realm", error="$code", error_description="$description""""
-
-    }
+    case MissingToken
+        extends TokenError("invalid_request", "Access token is missing", Status.BadRequest)
 
     /**
       * Token is malformed or invalid.
       */
-    case object InvalidToken extends TokenError {
-
-      val code: String        = "invalid_token"
-      val description: String = "Access token is invalid, expired, or revoked"
-      val httpStatus: Status  = Status.Unauthorized
-
-      def wwwAuthenticateHeader(realm: String): String =
-        s"""Bearer realm="$realm", error="$code", error_description="$description""""
-
-    }
+    case InvalidToken
+        extends TokenError(
+          "invalid_token",
+          "Access token is invalid, expired, or revoked",
+          Status.Unauthorized
+        )
 
     /**
       * Token does not have required scopes.
       */
-    final case class InsufficientScope(requiredScopes: Set[String]) extends TokenError {
-
-      val code: String        = "insufficient_scope"
-      val description: String = s"Required scopes: ${requiredScopes.mkString(" ")}"
-      val httpStatus: Status  = Status.Forbidden
-
-      def wwwAuthenticateHeader(realm: String): String =
-        s"""Bearer realm="$realm", error="$code", error_description="$description", scope="${requiredScopes
-            .mkString(" ")}""""
-
-    }
+    case InsufficientScope(requiredScopes: Set[String])
+        extends TokenError(
+          "insufficient_scope",
+          s"Required scopes: ${requiredScopes.mkString(" ")}",
+          Status.Forbidden
+        )
 
     /**
       * Introspection service unavailable or error.
       */
-    final case class ServiceError(cause: String) extends TokenError {
-
-      val code: String        = "server_error"
-      val description: String = "Token validation service unavailable"
-      val httpStatus: Status  = Status.InternalServerError
-
-      def wwwAuthenticateHeader(realm: String): String =
-        s"""Bearer realm="$realm", error="$code", error_description="$description""""
-
-    }
+    case ServiceError(cause: String)
+        extends TokenError(
+          "server_error",
+          "Token validation service unavailable",
+          Status.InternalServerError
+        )
 
     /**
       * DPoP proof validation failed.
       */
-    final case class InvalidDPoP(reason: String) extends TokenError {
-
-      val code: String        = "invalid_dpop_proof"
-      val description: String = s"DPoP proof validation failed: $reason"
-      val httpStatus: Status  = Status.Unauthorized
-
-      def wwwAuthenticateHeader(realm: String): String =
-        s"""DPoP realm="$realm", error="$code", error_description="$description""""
-
-    }
+    case InvalidDPoP(reason: String)
+        extends TokenError(
+          "invalid_dpop_proof",
+          s"DPoP proof validation failed: $reason",
+          Status.Unauthorized
+        )
 
     /**
       * Subject mismatch - token belongs to different user.
       */
-    case object SubjectMismatch extends TokenError {
-
-      val code: String        = "invalid_token"
-      val description: String = "Token subject does not match required subject"
-      val httpStatus: Status  = Status.Forbidden
-
-      def wwwAuthenticateHeader(realm: String): String =
-        s"""Bearer realm="$realm", error="$code", error_description="$description""""
-
-    }
+    case SubjectMismatch
+        extends TokenError(
+          "invalid_token",
+          "Token subject does not match required subject",
+          Status.Forbidden
+        )
 
   }
 

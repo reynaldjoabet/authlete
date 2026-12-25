@@ -64,11 +64,9 @@ object Hello extends Greeting {
     Some(Base64.getUrlEncoder.withoutPadding.encodeToString(bytes))
   }
 
-  sealed trait OidcError
-
   private def parseCallbackParams(
       request: Request[IO]
-  ): EitherT[IO, OidcError, Map[String, String]] = {
+  ): EitherT[IO, Nothing, Map[String, String]] = {
     EitherT.liftF {
       request.method match {
         case Method.GET =>
