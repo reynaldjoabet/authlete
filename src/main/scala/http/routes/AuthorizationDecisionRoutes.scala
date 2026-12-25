@@ -3,11 +3,7 @@ package http.routes
 import cats.effect.Concurrent
 import cats.syntax.all.*
 
-import authlete.models.{
-  AuthorizationFailRequest,
-  AuthorizationFailRequestEnums,
-  AuthorizationIssueRequest
-}
+import authlete.models.{AuthorizationFailRequest, AuthorizationIssueRequest}
 import config.{AuthleteConfig, InteractionConfig, Secret}
 import http.given
 import http.ClientAuthentication
@@ -195,7 +191,7 @@ final class AuthorizationDecisionRoutes[F[_]: Concurrent](
             config.serviceId,
             AuthorizationFailRequest(
               ticket = ticket,
-              reason = AuthorizationFailRequestEnums.Reason.DENIED
+              reason = AuthorizationFailRequest.Reason.DENIED
             )
           )
       }
@@ -259,7 +255,7 @@ final class AuthorizationDecisionRoutes[F[_]: Concurrent](
     def apply(value: A): (Option[String], Option[String])
   }
 
-  private given Extract[authlete.models.AuthorizationIssueResponse] with {
+  private given Extract[authlete.models.AuthorizationIssueResponse] {
 
     def apply(
         value: authlete.models.AuthorizationIssueResponse
@@ -268,7 +264,7 @@ final class AuthorizationDecisionRoutes[F[_]: Concurrent](
 
   }
 
-  private given Extract[authlete.models.AuthorizationFailResponse] with {
+  private given Extract[authlete.models.AuthorizationFailResponse] {
 
     def apply(
         value: authlete.models.AuthorizationFailResponse

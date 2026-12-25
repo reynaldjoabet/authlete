@@ -32,5 +32,5 @@ case class GMRequest(
   @named("dpopNonceRequired") dpopNonceRequired: Option[Boolean] = scala.None
 )
 
-object GMRequestEnums:
-end GMRequestEnums
+object GMRequest:
+end GMRequest

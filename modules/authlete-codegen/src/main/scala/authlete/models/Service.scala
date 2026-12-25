@@ -56,11 +56,11 @@ case class Service(
   /* The API secret for basic authentication at the developer authentication callback endpoint.  */
   @named("developerAuthenticationCallbackApiSecret") developerAuthenticationCallbackApiSecret: Option[String] = scala.None,
   /* Social login services (SNS) that this service supports for end-user authentication.  */
-  @named("supportedSnses") supportedSnses: Option[Seq[ServiceEnums.SupportedSnses]] = scala.None,
+  @named("supportedSnses") supportedSnses: Option[Seq[Service.SupportedSnses]] = scala.None,
   /* The credentials for social login services (SNS) that are used for end-user authentication.  */
   @named("snsCredentials") snsCredentials: Option[Seq[SnsCredentials]] = scala.None,
   /* Social login services (SNS) that this service supports for developer authentication.  */
-  @named("supportedDeveloperSnses") supportedDeveloperSnses: Option[Seq[ServiceEnums.SupportedDeveloperSnses]] = scala.None,
+  @named("supportedDeveloperSnses") supportedDeveloperSnses: Option[Seq[Service.SupportedDeveloperSnses]] = scala.None,
   /* The credentials for social login services (SNS) that are used for developer authentication.  */
   @named("developerSnsCredentials") developerSnsCredentials: Option[Seq[SnsCredentials]] = scala.None,
   /* Deprecated. Always `true`. */
@@ -341,6 +341,10 @@ case class Service(
   @named("idTokenDroppedOnIssueWithoutOpenid") idTokenDroppedOnIssueWithoutOpenid: Option[Boolean] = scala.None,
   /* The flag indicating whether the `/auth/authorization`, `/auth/token/get/list` and `/client/authorization/get/list` APIs return full representations of the service and its clients.  */
   @named("returnFullPayload") returnFullPayload: Option[Boolean] = scala.None,
+  /* The resource identifiers of the protected resources that can be used with this authorization server. This property corresponds to the `protected_resources` server metadata defined in [RFC 9728 OAuth 2.0 Protected Resource Metadata, Section 4](https://www.rfc-editor.org/rfc/rfc9728.html#section-4).  */
+  @named("protectedResources") protectedResources: Option[Seq[String]] = scala.None,
+  /* The flag indicating whether the signature algorithm of client assertions is optional, that is, whether a client may omit the `token_endpoint_auth_signing_alg` client metadata.  */
+  @named("clientAssertionSignAlgOptional") clientAssertionSignAlgOptional: Option[Boolean] = scala.None,
   /* Supported document check methods. This property corresponds to the `documents_check_methods_supported` server metadata which was added by the fourth implementer's draft of OpenID Connect for Identity Assurance 1.0.  */
   @named("supportedDocumentsCheckMethods") supportedDocumentsCheckMethods: Option[Seq[String]] = scala.None,
   /* The flag indicating whether this service signs responses from the resource server.  */
@@ -424,17 +428,31 @@ case class Service(
   @named("haipVersion") haipVersion: Option[String] = scala.None
 )
 
-object ServiceEnums:
+object Service:
   enum SupportedSnses:
     case `FACEBOOK`
+    case `unknown_default_open_api`
 
   object SupportedSnses:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given supportedSnsesCodec: JsonValueCodec[SupportedSnses] = authlete.EnumCodec.withUnknownCase(
+      SupportedSnses.values,
+      SupportedSnses.`unknown_default_open_api`,
+      "FACEBOOK",
+      "unknown_default_open_api",
+    )
   enum SupportedDeveloperSnses:
     case `FACEBOOK`
+    case `unknown_default_open_api`
 
   object SupportedDeveloperSnses:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-end ServiceEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given supportedDeveloperSnsesCodec: JsonValueCodec[SupportedDeveloperSnses] = authlete.EnumCodec.withUnknownCase(
+      SupportedDeveloperSnses.values,
+      SupportedDeveloperSnses.`unknown_default_open_api`,
+      "FACEBOOK",
+      "unknown_default_open_api",
+    )
+end Service

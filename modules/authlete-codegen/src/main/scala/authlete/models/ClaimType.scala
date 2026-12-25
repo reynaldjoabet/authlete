@@ -18,19 +18,18 @@ enum ClaimType:
   case `NORMAL`
   case `AGGREGATED`
   case `DISTRIBUTED`
+  case `unknown_default_open_api`
 
 object ClaimType:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given claimTypeCodec: JsonValueCodec[ClaimType] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "NORMAL" => "NORMAL"
-          case "AGGREGATED" => "AGGREGATED"
-          case "DISTRIBUTED" => "DISTRIBUTED"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given claimTypeCodec: JsonValueCodec[ClaimType] = authlete.EnumCodec.withUnknownCase(
+    ClaimType.values,
+    ClaimType.`unknown_default_open_api`,
+    "NORMAL",
+    "AGGREGATED",
+    "DISTRIBUTED",
+    "unknown_default_open_api",
+  )
 end ClaimType
 

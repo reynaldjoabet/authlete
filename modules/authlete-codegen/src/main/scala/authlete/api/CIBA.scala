@@ -21,13 +21,10 @@ import authlete.models.BackchannelAuthenticationRequest
 import authlete.models.BackchannelAuthenticationResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -79,9 +76,9 @@ case class CIBA[Auth <: authlete.Authorization] private (baseUrl: String, authCo
    * @param backchannelAuthenticationRequest 
    */
   def authenticationApi(serviceId: String, backchannelAuthenticationRequest: BackchannelAuthenticationRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], BackchannelAuthenticationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/backchannel/authentication"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "backchannel", "authentication")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -112,9 +109,9 @@ case class CIBA[Auth <: authlete.Authorization] private (baseUrl: String, authCo
    * @param backchannelAuthenticationCompleteRequest 
    */
   def authenticationCompleteApi(serviceId: String, backchannelAuthenticationCompleteRequest: BackchannelAuthenticationCompleteRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], BackchannelAuthenticationCompleteResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/backchannel/authentication/complete"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "backchannel", "authentication", "complete")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -145,9 +142,9 @@ case class CIBA[Auth <: authlete.Authorization] private (baseUrl: String, authCo
    * @param backchannelAuthenticationFailRequest 
    */
   def authenticationFailApi(serviceId: String, backchannelAuthenticationFailRequest: BackchannelAuthenticationFailRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], BackchannelAuthenticationFailResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/backchannel/authentication/fail"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "backchannel", "authentication", "fail")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -178,9 +175,9 @@ case class CIBA[Auth <: authlete.Authorization] private (baseUrl: String, authCo
    * @param backchannelAuthenticationIssueRequest 
    */
   def authenticationIssueApi(serviceId: String, backchannelAuthenticationIssueRequest: BackchannelAuthenticationIssueRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], BackchannelAuthenticationIssueResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/backchannel/authentication/issue"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "backchannel", "authentication", "issue")
 
     basicRequest
       .method(Method.POST, requestURL)

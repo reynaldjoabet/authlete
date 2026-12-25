@@ -12,13 +12,10 @@
 package authlete.api
 
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -59,12 +56,11 @@ case class Lifecycle[Auth <: authlete.Authorization] private (baseUrl: String, a
    */
   def apiLifecycleHealthcheckGet(extended: Option[Boolean] = scala.None): sttp.client4.Request[Either[ResponseException[String], String]] =
     val requestURL =
-      uri"$baseUrl/api/lifecycle/healthcheck"
-        .addParams(FormSerializable.serialize("extended", extended, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "api", "lifecycle", "healthcheck")
+        .addQuerySegments(ParamEncoding.query("extended", extended, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
-      .response(asJson[String])
+      .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(body => Right(body))))
 
 end Lifecycle

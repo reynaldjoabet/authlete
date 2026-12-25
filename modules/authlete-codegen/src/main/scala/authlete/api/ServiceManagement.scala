@@ -19,13 +19,10 @@ import authlete.models.ServiceGetListResponse
 import authlete.models.ServiceRemoveIdpRequest
 import com.github.plokhotnyuk.jsoniter_scala.circe.JsoniterScalaCodec.*
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -78,15 +75,14 @@ case class ServiceManagement[Auth <: authlete.Authorization] private (baseUrl: S
    * @param patch Get the JSON Patch [RFC 6902 JavaScript Object Notation (JSON) Patch](https://www.rfc-editor.org/rfc/rfc6902) to be applied.
    */
   def configurationApi(serviceId: String, pretty: Option[Boolean] = scala.None, patch: Option[String] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Map[String, io.circe.Json]]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/service/configuration"
-        .addParams(FormSerializable.serialize("pretty", pretty, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("patch", patch, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "service", "configuration")
+        .addQuerySegments(ParamEncoding.query("pretty", pretty, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("patch", patch, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[Map[String, io.circe.Json]])
 
@@ -113,13 +109,12 @@ case class ServiceManagement[Auth <: authlete.Authorization] private (baseUrl: S
    */
   def createApi(service: Option[Service] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Service]] =
     val requestURL =
-      uri"$baseUrl/api/service/create"
+      ParamEncoding.url(baseUrl, "api", "service", "create")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(service))
+      .optionalBody(service)((request, body) => request.contentType("application/json").body(asJson(body)))
       .response(asJson[Service])
 
   /**
@@ -139,7 +134,7 @@ case class ServiceManagement[Auth <: authlete.Authorization] private (baseUrl: S
    */
   def createIdpApi(serviceCreateIdpRequest: ServiceCreateIdpRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Service]] =
     val requestURL =
-      uri"$baseUrl/api/service"
+      ParamEncoding.url(baseUrl, "api", "service")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -169,13 +164,12 @@ case class ServiceManagement[Auth <: authlete.Authorization] private (baseUrl: S
    * @param serviceId A service ID.
    */
   def deleteApi(serviceId: String)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/service/delete"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "service", "delete")
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
@@ -200,13 +194,12 @@ case class ServiceManagement[Auth <: authlete.Authorization] private (baseUrl: S
    * @param serviceId A service ID.
    */
   def getApi(serviceId: String)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Service]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/service/get"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "service", "get")
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[Service])
 
@@ -233,13 +226,12 @@ case class ServiceManagement[Auth <: authlete.Authorization] private (baseUrl: S
    */
   def getListApi(start: Option[Int] = scala.None, end: Option[Int] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ServiceGetListResponse]] =
     val requestURL =
-      uri"$baseUrl/api/service/get/list"
-        .addParams(FormSerializable.serialize("start", start, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("end", end, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "api", "service", "get", "list")
+        .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("end", end, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[ServiceGetListResponse])
 
@@ -260,7 +252,7 @@ case class ServiceManagement[Auth <: authlete.Authorization] private (baseUrl: S
    */
   def removeIdpApi(serviceRemoveIdpRequest: ServiceRemoveIdpRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val requestURL =
-      uri"$baseUrl/api/service/remove"
+      ParamEncoding.url(baseUrl, "api", "service", "remove")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -291,15 +283,14 @@ case class ServiceManagement[Auth <: authlete.Authorization] private (baseUrl: S
    * @param service 
    */
   def updateApi(serviceId: String, service: Option[Service] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Service]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/service/update"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "service", "update")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(service))
+      .optionalBody(service)((request, body) => request.contentType("application/json").body(asJson(body)))
       .response(asJson[Service])
 
 end ServiceManagement

@@ -28,26 +28,25 @@ enum GrantType:
   case `TOKEN_EXCHANGE`
   case `JWT_BEARER`
   case `PRE_AUTHORIZED_CODE`
+  case `unknown_default_open_api`
 
 object GrantType:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given grantTypeCodec: JsonValueCodec[GrantType] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "AUTHORIZATION_CODE" => "AUTHORIZATION_CODE"
-          case "IMPLICIT" => "IMPLICIT"
-          case "PASSWORD" => "PASSWORD"
-          case "CLIENT_CREDENTIALS" => "CLIENT_CREDENTIALS"
-          case "REFRESH_TOKEN" => "REFRESH_TOKEN"
-          case "CIBA" => "CIBA"
-          case "DEVICE_CODE" => "DEVICE_CODE"
-          case "TOKEN_EXCHANGE" => "TOKEN_EXCHANGE"
-          case "JWT_BEARER" => "JWT_BEARER"
-          case "PRE_AUTHORIZED_CODE" => "PRE_AUTHORIZED_CODE"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given grantTypeCodec: JsonValueCodec[GrantType] = authlete.EnumCodec.withUnknownCase(
+    GrantType.values,
+    GrantType.`unknown_default_open_api`,
+    "AUTHORIZATION_CODE",
+    "IMPLICIT",
+    "PASSWORD",
+    "CLIENT_CREDENTIALS",
+    "REFRESH_TOKEN",
+    "CIBA",
+    "DEVICE_CODE",
+    "TOKEN_EXCHANGE",
+    "JWT_BEARER",
+    "PRE_AUTHORIZED_CODE",
+    "unknown_default_open_api",
+  )
 end GrantType
 

@@ -17,13 +17,10 @@ import authlete.models.NativeSsoRequest
 import authlete.models.NativeSsoResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -75,9 +72,9 @@ case class NativeSSO[Auth <: authlete.Authorization] private (baseUrl: String, a
    * @param nativeSsoRequest 
    */
   def ssoApi(serviceId: String, nativeSsoRequest: NativeSsoRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], NativeSsoResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/nativesso"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "nativesso")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -108,9 +105,9 @@ case class NativeSSO[Auth <: authlete.Authorization] private (baseUrl: String, a
    * @param nativeSsoLogoutRequest 
    */
   def ssoLogoutApi(serviceId: String, nativeSsoLogoutRequest: NativeSsoLogoutRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], NativeSsoLogoutResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/nativesso/logout"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "nativesso", "logout")
 
     basicRequest
       .method(Method.POST, requestURL)

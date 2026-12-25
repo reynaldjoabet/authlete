@@ -35,13 +35,10 @@ import authlete.models.VciSingleIssueResponse
 import authlete.models.VciSingleParseRequest
 import authlete.models.VciSingleParseResponse
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -93,9 +90,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciBatchIssueRequest 
    */
   def batchIssueApi(serviceId: String, vciBatchIssueRequest: VciBatchIssueRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciBatchIssueResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/batch/issue"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "batch", "issue")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -126,9 +123,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciBatchParseRequest 
    */
   def batchParseApi(serviceId: String, vciBatchParseRequest: VciBatchParseRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciBatchParseResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/batch/parse"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "batch", "parse")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -159,9 +156,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciDeferredIssueRequest 
    */
   def deferredIssueApi(serviceId: String, vciDeferredIssueRequest: VciDeferredIssueRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciDeferredIssueResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/deferred/issue"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "deferred", "issue")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -192,9 +189,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciDeferredParseRequest 
    */
   def deferredParseApi(serviceId: String, vciDeferredParseRequest: VciDeferredParseRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciDeferredParseResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/deferred/parse"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "deferred", "parse")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -225,9 +222,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciJwksRequest 
    */
   def jwksApi(serviceId: String, vciJwksRequest: VciJwksRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciJwksResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/jwks"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "jwks")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -258,9 +255,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciJwtissuerRequest 
    */
   def jwtissuerApi(serviceId: String, vciJwtissuerRequest: VciJwtissuerRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciJwtissuerResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/jwtissuer"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "jwtissuer")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -291,9 +288,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciMetadataRequest 
    */
   def metadataApi(serviceId: String, vciMetadataRequest: VciMetadataRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciMetadataResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/metadata"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "metadata")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -324,9 +321,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciOfferCreateRequest 
    */
   def offerCreateApi(serviceId: String, vciOfferCreateRequest: VciOfferCreateRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciOfferCreateResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/offer/create"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "offer", "create")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -357,9 +354,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciOfferInfoRequest 
    */
   def offerInfoApi(serviceId: String, vciOfferInfoRequest: VciOfferInfoRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciOfferInfoResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/offer/info"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "offer", "info")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -390,9 +387,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciSingleIssueRequest 
    */
   def singleIssueApi(serviceId: String, vciSingleIssueRequest: VciSingleIssueRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciSingleIssueResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/single/issue"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "single", "issue")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -423,9 +420,9 @@ case class VerifiableCredentialIssuer[Auth <: authlete.Authorization] private (b
    * @param vciSingleParseRequest 
    */
   def singleParseApi(serviceId: String, vciSingleParseRequest: VciSingleParseRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], VciSingleParseResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/vci/single/parse"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "vci", "single", "parse")
 
     basicRequest
       .method(Method.POST, requestURL)

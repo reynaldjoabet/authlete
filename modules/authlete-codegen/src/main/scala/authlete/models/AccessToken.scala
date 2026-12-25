@@ -40,5 +40,5 @@ case class AccessToken(
   @named("refreshTokenScopes") refreshTokenScopes: Option[Seq[String]] = scala.None
 )
 
-object AccessTokenEnums:
-end AccessTokenEnums
+object AccessToken:
+end AccessToken

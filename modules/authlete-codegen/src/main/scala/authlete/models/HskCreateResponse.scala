@@ -19,29 +19,28 @@ case class HskCreateResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* Result of the API call. */
-  @named("action") action: Option[HskCreateResponseEnums.Action] = scala.None,
+  @named("action") action: Option[HskCreateResponse.Action] = scala.None,
   @named("hsk") hsk: Option[Hsk] = scala.None
 )
 
-object HskCreateResponseEnums:
+object HskCreateResponse:
   enum Action:
     case `SUCCESS`
     case `INVALID_REQUEST`
     case `NOT_FOUND`
     case `SERVER_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "SUCCESS" => "SUCCESS"
-            case "INVALID_REQUEST" => "INVALID_REQUEST"
-            case "NOT_FOUND" => "NOT_FOUND"
-            case "SERVER_ERROR" => "SERVER_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end HskCreateResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "SUCCESS",
+      "INVALID_REQUEST",
+      "NOT_FOUND",
+      "SERVER_ERROR",
+      "unknown_default_open_api",
+    )
+end HskCreateResponse

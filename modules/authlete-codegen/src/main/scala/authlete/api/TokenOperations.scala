@@ -20,13 +20,10 @@ import authlete.models.TokenRevokeResponse
 import authlete.models.TokenUpdateRequest
 import authlete.models.TokenUpdateResponse
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -78,9 +75,9 @@ case class TokenOperations[Auth <: authlete.Authorization] private (baseUrl: Str
    * @param tokenCreateRequest 
    */
   def tokenCreateApi(serviceId: String, tokenCreateRequest: TokenCreateRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], TokenCreateResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/token/create"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "token", "create")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -111,14 +108,13 @@ case class TokenOperations[Auth <: authlete.Authorization] private (baseUrl: Str
    * @param accessTokenIdentifier The identifier of an existing access token. The identifier is the value of the access token or the value of the hash of the access token. 
    */
   def tokenDeleteApi(serviceId: String, accessTokenIdentifier: String)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
-    val accessTokenIdentifierPathParam = PathSerializable.serialize("accessTokenIdentifier", accessTokenIdentifier, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
+    val accessTokenIdentifierPathParam = ParamEncoding.path("accessTokenIdentifier", accessTokenIdentifier, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/token/delete/${accessTokenIdentifierPathParam}"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "token", "delete", accessTokenIdentifierPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
@@ -147,17 +143,16 @@ case class TokenOperations[Auth <: authlete.Authorization] private (baseUrl: Str
    * @param end End index of search results (exclusive). The default value is 5. 
    */
   def tokenGetListApi(serviceId: String, clientIdentifier: Option[String] = scala.None, subject: Option[String] = scala.None, start: Option[Int] = scala.None, end: Option[Int] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], TokenGetListResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/token/get/list"
-        .addParams(FormSerializable.serialize("clientIdentifier", clientIdentifier, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("subject", subject, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("start", start, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("end", end, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "token", "get", "list")
+        .addQuerySegments(ParamEncoding.query("clientIdentifier", clientIdentifier, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("subject", subject, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("end", end, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[TokenGetListResponse])
 
@@ -184,9 +179,9 @@ case class TokenOperations[Auth <: authlete.Authorization] private (baseUrl: Str
    * @param tokenRevokeRequest 
    */
   def tokenRevokeApi(serviceId: String, tokenRevokeRequest: TokenRevokeRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], TokenRevokeResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/token/revoke"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "token", "revoke")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -217,9 +212,9 @@ case class TokenOperations[Auth <: authlete.Authorization] private (baseUrl: Str
    * @param tokenUpdateRequest 
    */
   def tokenUpdateApi(serviceId: String, tokenUpdateRequest: TokenUpdateRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], TokenUpdateResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/token/update"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "token", "update")
 
     basicRequest
       .method(Method.POST, requestURL)

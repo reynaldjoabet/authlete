@@ -205,7 +205,7 @@ case class Client(
   /* The FAPI modes for this client.  */
   @named("fapiModes") fapiModes: Option[Seq[FapiMode]] = scala.None,
   /* The response modes that this client may use. */
-  @named("responseModes") responseModes: Option[Seq[ClientEnums.ResponseModes]] = scala.None,
+  @named("responseModes") responseModes: Option[Seq[Client.ResponseModes]] = scala.None,
   /* True if credential responses to this client must be always encrypted. */
   @named("credentialResponseEncryptionRequired") credentialResponseEncryptionRequired: Option[Boolean] = scala.None,
   /* The flag indicating whether the client intends to prefer mutual TLS endpoints over non-MTLS endpoints.  This property corresponds to the `use_mtls_endpoint_aliases` client metadata that is defined in [FAPI 2.0 Security Profile, 8.1.1. use_mtls_endpoint_aliases](https://openid.bitbucket.io/fapi/fapi-2_0-security-profile.html#section-8.1.1).  */
@@ -221,14 +221,14 @@ case class Client(
   /* Indicates whether this client was discovered via a Client ID Metadata Document.  */
   @named("discoveredByMetadataDocument") discoveredByMetadataDocument: Option[Boolean] = scala.None,
   /* Source of this client record.  */
-  @named("clientSource") clientSource: Option[ClientEnums.ClientSource] = scala.None,
+  @named("clientSource") clientSource: Option[Client.ClientSource] = scala.None,
   /* The SPIFFE ID of the client. Used for SPIFFE-based client authentication (`SPIFFE_JWT`). Corresponds to the `spiffe_id` client metadata parameter.  */
   @named("spiffeId") spiffeId: Option[String] = scala.None,
   /* The endpoint URL of the SPIFFE bundle for this client. Used to fetch the SPIFFE trust bundle for validating JWT-SVIDs. Corresponds to the `spiffe_bundle_endpoint` client metadata parameter.  */
   @named("spiffeBundleEndpoint") spiffeBundleEndpoint: Option[String] = scala.None
 )
 
-object ClientEnums:
+object Client:
   enum ResponseModes:
     case `QUERY`
     case `FRAGMENT`
@@ -237,30 +237,42 @@ object ClientEnums:
     case `QUERY_JWT`
     case `FRAGMENT_JWT`
     case `FORM_POST_JWT`
+    case `unknown_default_open_api`
 
   object ResponseModes:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given responseModesCodec: JsonValueCodec[ResponseModes] = authlete.EnumCodec.withUnknownCase(
+      ResponseModes.values,
+      ResponseModes.`unknown_default_open_api`,
+      "QUERY",
+      "FRAGMENT",
+      "FORM_POST",
+      "JWT",
+      "QUERY_JWT",
+      "FRAGMENT_JWT",
+      "FORM_POST_JWT",
+      "unknown_default_open_api",
+    )
   enum ClientSource:
     case `DYNAMIC_REGISTRATION`
     case `AUTOMATIC_REGISTRATION`
     case `EXPLICIT_REGISTRATION`
     case `METADATA_DOCUMENT`
     case `STATIC_REGISTRATION`
+    case `unknown_default_open_api`
 
   object ClientSource:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given clientSourceCodec: JsonValueCodec[ClientSource] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "DYNAMIC_REGISTRATION" => "DYNAMIC_REGISTRATION"
-            case "AUTOMATIC_REGISTRATION" => "AUTOMATIC_REGISTRATION"
-            case "EXPLICIT_REGISTRATION" => "EXPLICIT_REGISTRATION"
-            case "METADATA_DOCUMENT" => "METADATA_DOCUMENT"
-            case "STATIC_REGISTRATION" => "STATIC_REGISTRATION"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end ClientEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given clientSourceCodec: JsonValueCodec[ClientSource] = authlete.EnumCodec.withUnknownCase(
+      ClientSource.values,
+      ClientSource.`unknown_default_open_api`,
+      "DYNAMIC_REGISTRATION",
+      "AUTOMATIC_REGISTRATION",
+      "EXPLICIT_REGISTRATION",
+      "METADATA_DOCUMENT",
+      "STATIC_REGISTRATION",
+      "unknown_default_open_api",
+    )
+end Client

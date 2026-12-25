@@ -22,20 +22,19 @@ enum Display:
   case `POPUP`
   case `TOUCH`
   case `WAP`
+  case `unknown_default_open_api`
 
 object Display:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given displayCodec: JsonValueCodec[Display] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "PAGE" => "PAGE"
-          case "POPUP" => "POPUP"
-          case "TOUCH" => "TOUCH"
-          case "WAP" => "WAP"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given displayCodec: JsonValueCodec[Display] = authlete.EnumCodec.withUnknownCase(
+    Display.values,
+    Display.`unknown_default_open_api`,
+    "PAGE",
+    "POPUP",
+    "TOUCH",
+    "WAP",
+    "unknown_default_open_api",
+  )
 end Display
 

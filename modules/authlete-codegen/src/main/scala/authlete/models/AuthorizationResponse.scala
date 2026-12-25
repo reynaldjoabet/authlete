@@ -22,7 +22,7 @@ case class AuthorizationResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take. */
-  @named("action") action: Option[AuthorizationResponseEnums.Action] = scala.None,
+  @named("action") action: Option[AuthorizationResponse.Action] = scala.None,
   @named("client") client: Option[Client] = scala.None,
   @named("display") display: Option[Display] = scala.None,
   /* The maximum authentication age. This value comes from `max_age` request parameter, or `defaultMaxAge` configuration parameter of the client application when the authorization request does not contain `max_age` request parameter.  See \"[OpenID Connect Core 1.0, 3.1.2.1. Authentication Request](https://openid.net/specs/openid-connect-core-1_0.html#AuthRequest), max_age\" for `max_age` request parameter, and see \"[OpenID Connect Dynamic Client Registration 1.0, 2. Client Metadata](https://openid.net/specs/openid-connect-registration-1_0.html#ClientMetadata), default_max_age\" for `defaultMaxAge` configuration parameter.  */
@@ -91,7 +91,7 @@ case class AuthorizationResponse(
   @named("metadataDocumentUsed") metadataDocumentUsed: Option[Boolean] = scala.None
 )
 
-object AuthorizationResponseEnums:
+object AuthorizationResponse:
   enum Action:
     case `INTERNAL_SERVER_ERROR`
     case `BAD_REQUEST`
@@ -99,21 +99,20 @@ object AuthorizationResponseEnums:
     case `FORM`
     case `NO_INTERACTION`
     case `INTERACTION`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "LOCATION" => "LOCATION"
-            case "FORM" => "FORM"
-            case "NO_INTERACTION" => "NO_INTERACTION"
-            case "INTERACTION" => "INTERACTION"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end AuthorizationResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "INTERNAL_SERVER_ERROR",
+      "BAD_REQUEST",
+      "LOCATION",
+      "FORM",
+      "NO_INTERACTION",
+      "INTERACTION",
+      "unknown_default_open_api",
+    )
+end AuthorizationResponse

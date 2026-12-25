@@ -20,18 +20,17 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 enum VerifiedClaimsValidationSchema:
   case `standard`
   case `standard+id_document`
+  case `unknown_default_open_api`
 
 object VerifiedClaimsValidationSchema:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given verifiedClaimsValidationSchemaCodec: JsonValueCodec[VerifiedClaimsValidationSchema] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "standard" => "standard"
-          case "standard+id_document" => "standard+id_document"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given verifiedClaimsValidationSchemaCodec: JsonValueCodec[VerifiedClaimsValidationSchema] = authlete.EnumCodec.withUnknownCase(
+    VerifiedClaimsValidationSchema.values,
+    VerifiedClaimsValidationSchema.`unknown_default_open_api`,
+    "standard",
+    "standard+id_document",
+    "unknown_default_open_api",
+  )
 end VerifiedClaimsValidationSchema
 

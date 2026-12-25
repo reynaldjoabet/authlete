@@ -28,26 +28,25 @@ enum TokenType:
   case `DEVICE_CODE`
   case `TOKEN_EXCHANGE`
   case `JWT_BEARER`
+  case `unknown_default_open_api`
 
 object TokenType:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given tokenTypeCodec: JsonValueCodec[TokenType] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "JWT" => "JWT"
-          case "ACCESS_TOKEN" => "ACCESS_TOKEN"
-          case "REFRESH_TOKEN" => "REFRESH_TOKEN"
-          case "ID_TOKEN" => "ID_TOKEN"
-          case "SAML1" => "SAML1"
-          case "SAML2" => "SAML2"
-          case "DEVICE_SECRET" => "DEVICE_SECRET"
-          case "DEVICE_CODE" => "DEVICE_CODE"
-          case "TOKEN_EXCHANGE" => "TOKEN_EXCHANGE"
-          case "JWT_BEARER" => "JWT_BEARER"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given tokenTypeCodec: JsonValueCodec[TokenType] = authlete.EnumCodec.withUnknownCase(
+    TokenType.values,
+    TokenType.`unknown_default_open_api`,
+    "JWT",
+    "ACCESS_TOKEN",
+    "REFRESH_TOKEN",
+    "ID_TOKEN",
+    "SAML1",
+    "SAML2",
+    "DEVICE_SECRET",
+    "DEVICE_CODE",
+    "TOKEN_EXCHANGE",
+    "JWT_BEARER",
+    "unknown_default_open_api",
+  )
 end TokenType
 

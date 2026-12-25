@@ -16,32 +16,31 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 case class AuthorizationTicketUpdateResponse(
   @named("info") info: Option[AuthorizationTicketInfo] = scala.None,
   /* The result of the /auth/authorization/ticket/info API call. */
-  @named("action") action: Option[AuthorizationTicketUpdateResponseEnums.Action] = scala.None,
+  @named("action") action: Option[AuthorizationTicketUpdateResponse.Action] = scala.None,
   /* The code which represents the result of the API call. */
   @named("resultCode") resultCode: Option[String] = scala.None,
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None
 )
 
-object AuthorizationTicketUpdateResponseEnums:
+object AuthorizationTicketUpdateResponse:
   enum Action:
     case `OK`
     case `NOT_FOUND`
     case `CALLER_ERROR`
     case `AUTHLETE_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "NOT_FOUND" => "NOT_FOUND"
-            case "CALLER_ERROR" => "CALLER_ERROR"
-            case "AUTHLETE_ERROR" => "AUTHLETE_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end AuthorizationTicketUpdateResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "NOT_FOUND",
+      "CALLER_ERROR",
+      "AUTHLETE_ERROR",
+      "unknown_default_open_api",
+    )
+end AuthorizationTicketUpdateResponse

@@ -23,13 +23,10 @@ import authlete.models.AuthorizationTicketUpdateRequest
 import authlete.models.AuthorizationTicketUpdateResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -81,9 +78,9 @@ case class AuthorizationEndpoint[Auth <: authlete.Authorization] private (baseUr
    * @param authorizationRequest 
    */
   def authorizationApi(serviceId: String, authorizationRequest: AuthorizationRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], AuthorizationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/authorization"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "authorization")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -114,9 +111,9 @@ case class AuthorizationEndpoint[Auth <: authlete.Authorization] private (baseUr
    * @param authorizationFailRequest 
    */
   def authorizationFailApi(serviceId: String, authorizationFailRequest: AuthorizationFailRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], AuthorizationFailResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/authorization/fail"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "authorization", "fail")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -147,9 +144,9 @@ case class AuthorizationEndpoint[Auth <: authlete.Authorization] private (baseUr
    * @param authorizationIssueRequest 
    */
   def authorizationIssueApi(serviceId: String, authorizationIssueRequest: AuthorizationIssueRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], AuthorizationIssueResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/authorization/issue"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "authorization", "issue")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -178,9 +175,9 @@ case class AuthorizationEndpoint[Auth <: authlete.Authorization] private (baseUr
    * @param authorizationTicketInfoRequest 
    */
   def getAuthorizationTicketInfo(serviceId: String, authorizationTicketInfoRequest: AuthorizationTicketInfoRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], AuthorizationTicketInfoResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/authorization/ticket/info"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "authorization", "ticket", "info")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -209,9 +206,9 @@ case class AuthorizationEndpoint[Auth <: authlete.Authorization] private (baseUr
    * @param authorizationTicketUpdateRequest 
    */
   def updateAuthorizationTicket(serviceId: String, authorizationTicketUpdateRequest: AuthorizationTicketUpdateRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], AuthorizationTicketUpdateResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/authorization/ticket/update"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "authorization", "ticket", "update")
 
     basicRequest
       .method(Method.POST, requestURL)

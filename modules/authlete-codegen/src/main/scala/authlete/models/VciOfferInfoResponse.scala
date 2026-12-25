@@ -19,31 +19,30 @@ case class VciOfferInfoResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The result of the `/vci/offer/info` API call. */
-  @named("action") action: Option[VciOfferInfoResponseEnums.Action] = scala.None,
+  @named("action") action: Option[VciOfferInfoResponse.Action] = scala.None,
   @named("info") info: Option[CredentialOfferInfo] = scala.None
 )
 
-object VciOfferInfoResponseEnums:
+object VciOfferInfoResponse:
   enum Action:
     case `OK`
     case `FORBIDDEN`
     case `NOT_FOUND`
     case `CALLER_ERROR`
     case `AUTHLETE_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "FORBIDDEN" => "FORBIDDEN"
-            case "NOT_FOUND" => "NOT_FOUND"
-            case "CALLER_ERROR" => "CALLER_ERROR"
-            case "AUTHLETE_ERROR" => "AUTHLETE_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end VciOfferInfoResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "FORBIDDEN",
+      "NOT_FOUND",
+      "CALLER_ERROR",
+      "AUTHLETE_ERROR",
+      "unknown_default_open_api",
+    )
+end VciOfferInfoResponse

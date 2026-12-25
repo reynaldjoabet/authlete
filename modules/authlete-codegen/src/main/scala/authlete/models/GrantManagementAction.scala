@@ -23,21 +23,20 @@ enum GrantManagementAction:
   case `REPLACE`
   case `REVOKE`
   case `MERGE`
+  case `unknown_default_open_api`
 
 object GrantManagementAction:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given grantManagementActionCodec: JsonValueCodec[GrantManagementAction] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "CREATE" => "CREATE"
-          case "QUERY" => "QUERY"
-          case "REPLACE" => "REPLACE"
-          case "REVOKE" => "REVOKE"
-          case "MERGE" => "MERGE"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given grantManagementActionCodec: JsonValueCodec[GrantManagementAction] = authlete.EnumCodec.withUnknownCase(
+    GrantManagementAction.values,
+    GrantManagementAction.`unknown_default_open_api`,
+    "CREATE",
+    "QUERY",
+    "REPLACE",
+    "REVOKE",
+    "MERGE",
+    "unknown_default_open_api",
+  )
 end GrantManagementAction
 

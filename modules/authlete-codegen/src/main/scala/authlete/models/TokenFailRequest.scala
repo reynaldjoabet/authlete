@@ -17,10 +17,10 @@ case class TokenFailRequest(
   /* The ticket issued from Authlete `/auth/token` API.  */
   @named("ticket") ticket: String,
   /* The reason of the failure of the token request.  */
-  @named("reason") reason: TokenFailRequestEnums.Reason
+  @named("reason") reason: TokenFailRequest.Reason
 )
 
-object TokenFailRequestEnums:
+object TokenFailRequest:
   enum Reason:
     case `UNKNOWN`
     case `INVALID_RESOURCE_OWNER_CREDENTIALS`
@@ -28,21 +28,20 @@ object TokenFailRequestEnums:
     case `INVALID_CLIENT`
     case `UNAUTHORIZED_CLIENT`
     case `INVALID_SCOPE`
+    case `unknown_default_open_api`
 
   object Reason:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given reasonCodec: JsonValueCodec[Reason] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "UNKNOWN" => "UNKNOWN"
-            case "INVALID_RESOURCE_OWNER_CREDENTIALS" => "INVALID_RESOURCE_OWNER_CREDENTIALS"
-            case "INVALID_TARGET" => "INVALID_TARGET"
-            case "INVALID_CLIENT" => "INVALID_CLIENT"
-            case "UNAUTHORIZED_CLIENT" => "UNAUTHORIZED_CLIENT"
-            case "INVALID_SCOPE" => "INVALID_SCOPE"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end TokenFailRequestEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given reasonCodec: JsonValueCodec[Reason] = authlete.EnumCodec.withUnknownCase(
+      Reason.values,
+      Reason.`unknown_default_open_api`,
+      "UNKNOWN",
+      "INVALID_RESOURCE_OWNER_CREDENTIALS",
+      "INVALID_TARGET",
+      "INVALID_CLIENT",
+      "UNAUTHORIZED_CLIENT",
+      "INVALID_SCOPE",
+      "unknown_default_open_api",
+    )
+end TokenFailRequest

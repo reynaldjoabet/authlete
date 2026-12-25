@@ -33,31 +33,30 @@ enum JwsAlg:
   case `PS512`
   case `ES256K`
   case `EdDSA`
+  case `unknown_default_open_api`
 
 object JwsAlg:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given jwsAlgCodec: JsonValueCodec[JwsAlg] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "NONE" => "NONE"
-          case "HS256" => "HS256"
-          case "HS384" => "HS384"
-          case "HS512" => "HS512"
-          case "RS256" => "RS256"
-          case "RS384" => "RS384"
-          case "RS512" => "RS512"
-          case "ES256" => "ES256"
-          case "ES384" => "ES384"
-          case "ES512" => "ES512"
-          case "PS256" => "PS256"
-          case "PS384" => "PS384"
-          case "PS512" => "PS512"
-          case "ES256K" => "ES256K"
-          case "EdDSA" => "EdDSA"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given jwsAlgCodec: JsonValueCodec[JwsAlg] = authlete.EnumCodec.withUnknownCase(
+    JwsAlg.values,
+    JwsAlg.`unknown_default_open_api`,
+    "NONE",
+    "HS256",
+    "HS384",
+    "HS512",
+    "RS256",
+    "RS384",
+    "RS512",
+    "ES256",
+    "ES384",
+    "ES512",
+    "PS256",
+    "PS384",
+    "PS512",
+    "ES256K",
+    "EdDSA",
+    "unknown_default_open_api",
+  )
 end JwsAlg
 

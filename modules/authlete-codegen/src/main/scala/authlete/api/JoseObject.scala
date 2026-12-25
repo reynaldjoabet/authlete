@@ -15,13 +15,10 @@ import authlete.models.JoseVerifyRequest
 import authlete.models.JoseVerifyResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -73,15 +70,14 @@ case class JoseObject[Auth <: authlete.Authorization] private (baseUrl: String, 
    * @param joseVerifyRequest 
    */
   def verifyApi(serviceId: String, joseVerifyRequest: Option[JoseVerifyRequest] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], JoseVerifyResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/jose/verify"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "jose", "verify")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(joseVerifyRequest))
+      .optionalBody(joseVerifyRequest)((request, body) => request.contentType("application/json").body(asJson(body)))
       .response(asJson[JoseVerifyResponse])
 
 end JoseObject

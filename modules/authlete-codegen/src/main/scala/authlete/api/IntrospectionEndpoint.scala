@@ -17,13 +17,10 @@ import authlete.models.Result
 import authlete.models.StandardIntrospectionRequest
 import authlete.models.StandardIntrospectionResponse
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -75,9 +72,9 @@ case class IntrospectionEndpoint[Auth <: authlete.Authorization] private (baseUr
    * @param introspectionRequest 
    */
   def introspectionApi(serviceId: String, introspectionRequest: IntrospectionRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], IntrospectionResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/introspection"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "introspection")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -108,9 +105,9 @@ case class IntrospectionEndpoint[Auth <: authlete.Authorization] private (baseUr
    * @param standardIntrospectionRequest 
    */
   def introspectionStandardApi(serviceId: String, standardIntrospectionRequest: StandardIntrospectionRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], StandardIntrospectionResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/introspection/standard"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "introspection", "standard")
 
     basicRequest
       .method(Method.POST, requestURL)

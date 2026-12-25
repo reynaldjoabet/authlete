@@ -5,12 +5,12 @@ import scala.concurrent.duration.*
 import cats.effect.IO
 
 import authlete.models.{
-  AuthorizationIssueResponseEnums,
-  AuthorizationResponseEnums,
-  PushedAuthorizationResponseEnums,
-  RevocationResponseEnums,
-  StandardIntrospectionResponseEnums,
-  TokenResponseEnums
+  AuthorizationIssueResponse,
+  AuthorizationResponse,
+  PushedAuthorizationResponse,
+  RevocationResponse,
+  StandardIntrospectionResponse,
+  TokenResponse
 }
 import config.{AuthleteConfig, InteractionConfig, Secret}
 import munit.FunSuite
@@ -51,7 +51,16 @@ class ActionCoverageSpec extends FunSuite {
 
   private val authleteApi = AuthleteApi[IO](authlete, noBackend)
 
-  private def check(endpoint: String, mapped: Set[String], actual: Set[String]): Unit = {
+  /**
+    * The case the generator adds to every enum for a value the spec does not list
+    * (`enumUnknownDefaultCase`). Authlete never sends it, and no table maps it, on purpose: an
+    * action newer than this client must reach `ResponseUtil.unexpectedAction` and fail as a 500,
+    * not be answered as though it were understood. Mapping it would still fail below, as phantom.
+    */
+  private val UnknownCase = "unknown_default_open_api"
+
+  private def check(endpoint: String, mapped: Set[String], actualWithUnknown: Set[String]): Unit = {
+    val actual    = actualWithUnknown - UnknownCase
     val unhandled = actual -- mapped
     val phantom   = mapped -- actual
 
@@ -71,7 +80,7 @@ class ActionCoverageSpec extends FunSuite {
     check(
       "token",
       new TokenRoutes[IO](authlete, authleteApi).Mappings.keySet,
-      TokenResponseEnums.Action.values.map(_.toString).toSet
+      TokenResponse.Action.values.map(_.toString).toSet
     )
   }
 
@@ -79,7 +88,7 @@ class ActionCoverageSpec extends FunSuite {
     check(
       "revocation",
       new RevocationRoutes[IO](authlete, authleteApi).Mappings.keySet,
-      RevocationResponseEnums.Action.values.map(_.toString).toSet
+      RevocationResponse.Action.values.map(_.toString).toSet
     )
   }
 
@@ -87,7 +96,7 @@ class ActionCoverageSpec extends FunSuite {
     check(
       "introspection",
       new IntrospectionRoutes[IO](authlete, authleteApi).Mappings.keySet,
-      StandardIntrospectionResponseEnums.Action.values.map(_.toString).toSet
+      StandardIntrospectionResponse.Action.values.map(_.toString).toSet
     )
   }
 
@@ -95,7 +104,7 @@ class ActionCoverageSpec extends FunSuite {
     check(
       "pushed authorization",
       new PushedAuthorizationRoutes[IO](authlete, authleteApi).Mappings.keySet,
-      PushedAuthorizationResponseEnums.Action.values.map(_.toString).toSet
+      PushedAuthorizationResponse.Action.values.map(_.toString).toSet
     )
   }
 
@@ -112,7 +121,7 @@ class ActionCoverageSpec extends FunSuite {
       "authorization",
       new AuthorizationRoutes[IO](authlete, interaction, authleteApi).Terminal.keySet ++
         handledInMatch,
-      AuthorizationResponseEnums.Action.values.map(_.toString).toSet
+      AuthorizationResponse.Action.values.map(_.toString).toSet
     )
   }
 
@@ -126,7 +135,7 @@ class ActionCoverageSpec extends FunSuite {
         InteractionConfig(uri"https://auth-ui.example.com", Secret("s")),
         authleteApi
       ).Terminal.keySet ++ handledInMatch,
-      AuthorizationIssueResponseEnums.Action.values.map(_.toString).toSet
+      AuthorizationIssueResponse.Action.values.map(_.toString).toSet
     )
   }
 

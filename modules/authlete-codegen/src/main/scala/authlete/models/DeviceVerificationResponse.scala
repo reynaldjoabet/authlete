@@ -21,7 +21,7 @@ case class DeviceVerificationResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take. */
-  @named("action") action: Option[DeviceVerificationResponseEnums.Action] = scala.None,
+  @named("action") action: Option[DeviceVerificationResponse.Action] = scala.None,
   /* The client ID of the client application to which the user code has been issued.  */
   @named("clientId") clientId: Option[Long] = scala.None,
   /* The client ID alias of the client application to which the user code has been issued.  */
@@ -63,25 +63,24 @@ case class DeviceVerificationResponse(
   @named("metadataDocumentUsed") metadataDocumentUsed: Option[Boolean] = scala.None
 )
 
-object DeviceVerificationResponseEnums:
+object DeviceVerificationResponse:
   enum Action:
     case `INTERNAL_SERVER_ERROR`
     case `NOT_EXIST`
     case `EXPIRED`
     case `VALID`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "NOT_EXIST" => "NOT_EXIST"
-            case "EXPIRED" => "EXPIRED"
-            case "VALID" => "VALID"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end DeviceVerificationResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "INTERNAL_SERVER_ERROR",
+      "NOT_EXIST",
+      "EXPIRED",
+      "VALID",
+      "unknown_default_open_api",
+    )
+end DeviceVerificationResponse

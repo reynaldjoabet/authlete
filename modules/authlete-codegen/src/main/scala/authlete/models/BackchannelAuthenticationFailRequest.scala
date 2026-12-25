@@ -17,14 +17,14 @@ case class BackchannelAuthenticationFailRequest(
   /* The ticket which should be deleted on a call of Authlete's `/backchannel/authentication/fail` API. This request parameter is not mandatory but optional. If this request parameter is given and the ticket belongs to the service, the specified ticket is deleted from the database. Giving this parameter is recommended to clean up the storage area for the service.  */
   @named("ticket") ticket: String,
   /* The reason of the failure of the backchannel authentication request. This request parameter is not mandatory but optional. However, giving this parameter is recommended. If omitted, `SERVER_ERROR` is used as a reason.  */
-  @named("reason") reason: BackchannelAuthenticationFailRequestEnums.Reason,
+  @named("reason") reason: BackchannelAuthenticationFailRequest.Reason,
   /* The description of the error. This corresponds to the `error_description` property in the response to the client.  */
   @named("errorDescription") errorDescription: Option[String] = scala.None,
   /* The URI of a document which describes the error in detail. If this optional request parameter is given, its value is used as the value of the `error_uri` property.  */
   @named("errorUri") errorUri: Option[String] = scala.None
 )
 
-object BackchannelAuthenticationFailRequestEnums:
+object BackchannelAuthenticationFailRequest:
   enum Reason:
     case `ACCESS_DENIED`
     case `EXPIRED_LOGIN_HINT_TOKEN`
@@ -35,24 +35,23 @@ object BackchannelAuthenticationFailRequestEnums:
     case `SERVER_ERROR`
     case `UNAUTHORIZED_CLIENT`
     case `UNKNOWN_USER_ID`
+    case `unknown_default_open_api`
 
   object Reason:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given reasonCodec: JsonValueCodec[Reason] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "ACCESS_DENIED" => "ACCESS_DENIED"
-            case "EXPIRED_LOGIN_HINT_TOKEN" => "EXPIRED_LOGIN_HINT_TOKEN"
-            case "INVALID_BINDING_MESSAGE" => "INVALID_BINDING_MESSAGE"
-            case "INVALID_TARGET" => "INVALID_TARGET"
-            case "INVALID_USER_CODE" => "INVALID_USER_CODE"
-            case "MISSING_USER_CODE" => "MISSING_USER_CODE"
-            case "SERVER_ERROR" => "SERVER_ERROR"
-            case "UNAUTHORIZED_CLIENT" => "UNAUTHORIZED_CLIENT"
-            case "UNKNOWN_USER_ID" => "UNKNOWN_USER_ID"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end BackchannelAuthenticationFailRequestEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given reasonCodec: JsonValueCodec[Reason] = authlete.EnumCodec.withUnknownCase(
+      Reason.values,
+      Reason.`unknown_default_open_api`,
+      "ACCESS_DENIED",
+      "EXPIRED_LOGIN_HINT_TOKEN",
+      "INVALID_BINDING_MESSAGE",
+      "INVALID_TARGET",
+      "INVALID_USER_CODE",
+      "MISSING_USER_CODE",
+      "SERVER_ERROR",
+      "UNAUTHORIZED_CLIENT",
+      "UNKNOWN_USER_ID",
+      "unknown_default_open_api",
+    )
+end BackchannelAuthenticationFailRequest

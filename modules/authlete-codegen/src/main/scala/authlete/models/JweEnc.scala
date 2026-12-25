@@ -24,22 +24,21 @@ enum JweEnc:
   case `A128GCM`
   case `A192GCM`
   case `A256GCM`
+  case `unknown_default_open_api`
 
 object JweEnc:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given jweEncCodec: JsonValueCodec[JweEnc] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "A128CBC_HS256" => "A128CBC_HS256"
-          case "A192CBC_HS384" => "A192CBC_HS384"
-          case "A256CBC_HS512" => "A256CBC_HS512"
-          case "A128GCM" => "A128GCM"
-          case "A192GCM" => "A192GCM"
-          case "A256GCM" => "A256GCM"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given jweEncCodec: JsonValueCodec[JweEnc] = authlete.EnumCodec.withUnknownCase(
+    JweEnc.values,
+    JweEnc.`unknown_default_open_api`,
+    "A128CBC_HS256",
+    "A192CBC_HS384",
+    "A256CBC_HS512",
+    "A128GCM",
+    "A192GCM",
+    "A256GCM",
+    "unknown_default_open_api",
+  )
 end JweEnc
 

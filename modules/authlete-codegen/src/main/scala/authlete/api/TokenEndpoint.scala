@@ -21,13 +21,10 @@ import authlete.models.TokenIssueResponse
 import authlete.models.TokenRequest
 import authlete.models.TokenResponse
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -79,15 +76,14 @@ case class TokenEndpoint[Auth <: authlete.Authorization] private (baseUrl: Strin
    * @param idtokenReissueRequest 
    */
   def reissueApi(serviceId: String, idtokenReissueRequest: Option[IdtokenReissueRequest] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], IdtokenReissueResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/idtoken/reissue"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "idtoken", "reissue")
 
     basicRequest
       .method(Method.POST, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
-      .body(asJson(idtokenReissueRequest))
+      .optionalBody(idtokenReissueRequest)((request, body) => request.contentType("application/json").body(asJson(body)))
       .response(asJson[IdtokenReissueResponse])
 
   /**
@@ -112,9 +108,9 @@ case class TokenEndpoint[Auth <: authlete.Authorization] private (baseUrl: Strin
    * @param tokenRequest 
    */
   def tokenApi(serviceId: String, tokenRequest: TokenRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], TokenResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/token"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "token")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -145,9 +141,9 @@ case class TokenEndpoint[Auth <: authlete.Authorization] private (baseUrl: Strin
    * @param tokenFailRequest 
    */
   def tokenFailApi(serviceId: String, tokenFailRequest: TokenFailRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], TokenFailResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/token/fail"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "token", "fail")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -178,9 +174,9 @@ case class TokenEndpoint[Auth <: authlete.Authorization] private (baseUrl: Strin
    * @param tokenIssueRequest 
    */
   def tokenIssueApi(serviceId: String, tokenIssueRequest: TokenIssueRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], TokenIssueResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/token/issue"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "token", "issue")
 
     basicRequest
       .method(Method.POST, requestURL)

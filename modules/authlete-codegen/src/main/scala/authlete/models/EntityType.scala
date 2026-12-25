@@ -25,23 +25,22 @@ enum EntityType:
   case `OAUTH_RESOURCE`
   case `FEDERATION_ENTITY`
   case `OPENID_CREDENTIAL_ISSUER`
+  case `unknown_default_open_api`
 
 object EntityType:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given entityTypeCodec: JsonValueCodec[EntityType] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "OPENID_RELYING_PARTY" => "OPENID_RELYING_PARTY"
-          case "OPENID_PROVIDER" => "OPENID_PROVIDER"
-          case "OAUTH_AUTHORIZATION_SERVER" => "OAUTH_AUTHORIZATION_SERVER"
-          case "OAUTH_CLIENT" => "OAUTH_CLIENT"
-          case "OAUTH_RESOURCE" => "OAUTH_RESOURCE"
-          case "FEDERATION_ENTITY" => "FEDERATION_ENTITY"
-          case "OPENID_CREDENTIAL_ISSUER" => "OPENID_CREDENTIAL_ISSUER"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given entityTypeCodec: JsonValueCodec[EntityType] = authlete.EnumCodec.withUnknownCase(
+    EntityType.values,
+    EntityType.`unknown_default_open_api`,
+    "OPENID_RELYING_PARTY",
+    "OPENID_PROVIDER",
+    "OAUTH_AUTHORIZATION_SERVER",
+    "OAUTH_CLIENT",
+    "OAUTH_RESOURCE",
+    "FEDERATION_ENTITY",
+    "OPENID_CREDENTIAL_ISSUER",
+    "unknown_default_open_api",
+  )
 end EntityType
 

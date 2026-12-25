@@ -19,13 +19,13 @@ case class ClientRegistrationResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take.  */
-  @named("action") action: Option[ClientRegistrationResponseEnums.Action] = scala.None,
+  @named("action") action: Option[ClientRegistrationResponse.Action] = scala.None,
   /* The content that the authorization server implementation is to return to the client application. Its format varies depending on the value of `action` parameter.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   @named("client") client: Option[Client] = scala.None
 )
 
-object ClientRegistrationResponseEnums:
+object ClientRegistrationResponse:
   enum Action:
     case `BAD_REQUEST`
     case `CREATED`
@@ -34,22 +34,21 @@ object ClientRegistrationResponseEnums:
     case `OK`
     case `UNAUTHORIZED`
     case `UPDATED`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "CREATED" => "CREATED"
-            case "DELETED" => "DELETED"
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "OK" => "OK"
-            case "UNAUTHORIZED" => "UNAUTHORIZED"
-            case "UPDATED" => "UPDATED"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end ClientRegistrationResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "BAD_REQUEST",
+      "CREATED",
+      "DELETED",
+      "INTERNAL_SERVER_ERROR",
+      "OK",
+      "UNAUTHORIZED",
+      "UPDATED",
+      "unknown_default_open_api",
+    )
+end ClientRegistrationResponse

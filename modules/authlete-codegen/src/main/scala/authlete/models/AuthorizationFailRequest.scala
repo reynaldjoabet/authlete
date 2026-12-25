@@ -17,12 +17,12 @@ case class AuthorizationFailRequest(
   /* The ticket issued from Authlete `/auth/authorization` API.  */
   @named("ticket") ticket: String,
   /* The reason of the failure of the authorization request. For more details, see [NO_INTERACTION] in the description of `/auth/authorization` API.  */
-  @named("reason") reason: AuthorizationFailRequestEnums.Reason,
+  @named("reason") reason: AuthorizationFailRequest.Reason,
   /* The custom description about the authorization failure.  */
   @named("description") description: Option[String] = scala.None
 )
 
-object AuthorizationFailRequestEnums:
+object AuthorizationFailRequest:
   enum Reason:
     case `UNKNOWN`
     case `NOT_LOGGED_IN`
@@ -40,31 +40,30 @@ object AuthorizationFailRequestEnums:
     case `TEMPORARILY_UNAVAILABLE`
     case `INVALID_SCOPE`
     case `UNAUTHORIZED_CLIENT`
+    case `unknown_default_open_api`
 
   object Reason:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given reasonCodec: JsonValueCodec[Reason] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "UNKNOWN" => "UNKNOWN"
-            case "NOT_LOGGED_IN" => "NOT_LOGGED_IN"
-            case "MAX_AGE_NOT_SUPPORTED" => "MAX_AGE_NOT_SUPPORTED"
-            case "EXCEEDS_MAX_AGE" => "EXCEEDS_MAX_AGE"
-            case "DIFFERENT_SUBJECT" => "DIFFERENT_SUBJECT"
-            case "ACR_NOT_SATISFIED" => "ACR_NOT_SATISFIED"
-            case "DENIED" => "DENIED"
-            case "SERVER_ERROR" => "SERVER_ERROR"
-            case "NOT_AUTHENTICATED" => "NOT_AUTHENTICATED"
-            case "ACCOUNT_SELECTION_REQUIRED" => "ACCOUNT_SELECTION_REQUIRED"
-            case "CONSENT_REQUIRED" => "CONSENT_REQUIRED"
-            case "INTERACTION_REQUIRED" => "INTERACTION_REQUIRED"
-            case "INVALID_TARGET" => "INVALID_TARGET"
-            case "TEMPORARILY_UNAVAILABLE" => "TEMPORARILY_UNAVAILABLE"
-            case "INVALID_SCOPE" => "INVALID_SCOPE"
-            case "UNAUTHORIZED_CLIENT" => "UNAUTHORIZED_CLIENT"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end AuthorizationFailRequestEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given reasonCodec: JsonValueCodec[Reason] = authlete.EnumCodec.withUnknownCase(
+      Reason.values,
+      Reason.`unknown_default_open_api`,
+      "UNKNOWN",
+      "NOT_LOGGED_IN",
+      "MAX_AGE_NOT_SUPPORTED",
+      "EXCEEDS_MAX_AGE",
+      "DIFFERENT_SUBJECT",
+      "ACR_NOT_SATISFIED",
+      "DENIED",
+      "SERVER_ERROR",
+      "NOT_AUTHENTICATED",
+      "ACCOUNT_SELECTION_REQUIRED",
+      "CONSENT_REQUIRED",
+      "INTERACTION_REQUIRED",
+      "INVALID_TARGET",
+      "TEMPORARILY_UNAVAILABLE",
+      "INVALID_SCOPE",
+      "UNAUTHORIZED_CLIENT",
+      "unknown_default_open_api",
+    )
+end AuthorizationFailRequest

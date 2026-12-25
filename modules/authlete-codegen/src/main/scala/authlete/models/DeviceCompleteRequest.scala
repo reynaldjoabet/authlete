@@ -17,7 +17,7 @@ case class DeviceCompleteRequest(
   /* A user code.  */
   @named("userCode") userCode: String,
   /* The result of the end-user authentication and authorization. One of the following. Details are described in the description.  */
-  @named("result") result: DeviceCompleteRequestEnums.Result,
+  @named("result") result: DeviceCompleteRequest.Result,
   /* The subject (= unique identifier) of the end-user.  */
   @named("subject") subject: String,
   /* The value of the sub claim that should be used in the ID token.  */
@@ -50,23 +50,22 @@ case class DeviceCompleteRequest(
   @named("idTokenAudType") idTokenAudType: Option[String] = scala.None
 )
 
-object DeviceCompleteRequestEnums:
+object DeviceCompleteRequest:
   enum Result:
     case `TRANSACTION_FAILED`
     case `ACCESS_DENIED`
     case `AUTHORIZED`
+    case `unknown_default_open_api`
 
   object Result:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given resultCodec: JsonValueCodec[Result] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "TRANSACTION_FAILED" => "TRANSACTION_FAILED"
-            case "ACCESS_DENIED" => "ACCESS_DENIED"
-            case "AUTHORIZED" => "AUTHORIZED"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end DeviceCompleteRequestEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given resultCodec: JsonValueCodec[Result] = authlete.EnumCodec.withUnknownCase(
+      Result.values,
+      Result.`unknown_default_open_api`,
+      "TRANSACTION_FAILED",
+      "ACCESS_DENIED",
+      "AUTHORIZED",
+      "unknown_default_open_api",
+    )
+end DeviceCompleteRequest

@@ -123,8 +123,8 @@ object ResponseUtil {
     * into silent and possibly unsafe behaviour.
     *
     * Actions are matched by name rather than by enum type because the generated client gives each
-    * endpoint its own `Action` ADT (`TokenResponseEnums.Action`, `RevocationResponseEnums.Action`,
-    * and so on) with no common supertype. The names are the wire values, so they are stable -- and
+    * endpoint its own `Action` ADT (`TokenResponse.Action`, `RevocationResponse.Action`, and so on)
+    * with no common supertype. The names are the wire values, so they are stable -- and
     * `http.routes.ActionCoverageSpec` checks every table against the enum it dispatches on, which
     * is what makes the untyped keys safe.
     */

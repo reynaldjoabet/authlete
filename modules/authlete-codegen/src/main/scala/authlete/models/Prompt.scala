@@ -23,21 +23,20 @@ enum Prompt:
   case `CONSENT`
   case `SELECT_ACCOUNT`
   case `CREATE`
+  case `unknown_default_open_api`
 
 object Prompt:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given promptCodec: JsonValueCodec[Prompt] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "NONE" => "NONE"
-          case "LOGIN" => "LOGIN"
-          case "CONSENT" => "CONSENT"
-          case "SELECT_ACCOUNT" => "SELECT_ACCOUNT"
-          case "CREATE" => "CREATE"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given promptCodec: JsonValueCodec[Prompt] = authlete.EnumCodec.withUnknownCase(
+    Prompt.values,
+    Prompt.`unknown_default_open_api`,
+    "NONE",
+    "LOGIN",
+    "CONSENT",
+    "SELECT_ACCOUNT",
+    "CREATE",
+    "unknown_default_open_api",
+  )
 end Prompt
 

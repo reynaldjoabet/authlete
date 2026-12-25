@@ -15,13 +15,10 @@ import authlete.models.PushedAuthorizationRequest
 import authlete.models.PushedAuthorizationResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -73,9 +70,9 @@ case class PushedAuthorizationEndpoint[Auth <: authlete.Authorization] private (
    * @param pushedAuthorizationRequest 
    */
   def authReqApi(serviceId: String, pushedAuthorizationRequest: PushedAuthorizationRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], PushedAuthorizationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/pushed_auth_req"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "pushed_auth_req")
 
     basicRequest
       .method(Method.POST, requestURL)

@@ -19,14 +19,14 @@ case class VciSingleIssueResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the implementation of the credential endpoint should take.  */
-  @named("action") action: Option[VciSingleIssueResponseEnums.Action] = scala.None,
+  @named("action") action: Option[VciSingleIssueResponse.Action] = scala.None,
   /* The content of the response that the implementation of the credential endpoint should return.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   /* The issued transaction ID.  */
   @named("transactionId") transactionId: Option[String] = scala.None
 )
 
-object VciSingleIssueResponseEnums:
+object VciSingleIssueResponse:
   enum Action:
     case `OK`
     case `OK_JWT`
@@ -37,24 +37,23 @@ object VciSingleIssueResponseEnums:
     case `FORBIDDEN`
     case `INTERNAL_SERVER_ERROR`
     case `CALLER_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "OK_JWT" => "OK_JWT"
-            case "ACCEPTED" => "ACCEPTED"
-            case "ACCEPTED_JWT" => "ACCEPTED_JWT"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "UNAUTHORIZED" => "UNAUTHORIZED"
-            case "FORBIDDEN" => "FORBIDDEN"
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "CALLER_ERROR" => "CALLER_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end VciSingleIssueResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "OK_JWT",
+      "ACCEPTED",
+      "ACCEPTED_JWT",
+      "BAD_REQUEST",
+      "UNAUTHORIZED",
+      "FORBIDDEN",
+      "INTERNAL_SERVER_ERROR",
+      "CALLER_ERROR",
+      "unknown_default_open_api",
+    )
+end VciSingleIssueResponse

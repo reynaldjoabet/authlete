@@ -27,25 +27,24 @@ enum ClientAuthMethod:
   case `SELF_SIGNED_TLS_CLIENT_AUTH`
   case `ATTEST_JWT_CLIENT_AUTH`
   case `SPIFFE_JWT`
+  case `unknown_default_open_api`
 
 object ClientAuthMethod:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given clientAuthMethodCodec: JsonValueCodec[ClientAuthMethod] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "NONE" => "NONE"
-          case "CLIENT_SECRET_BASIC" => "CLIENT_SECRET_BASIC"
-          case "CLIENT_SECRET_POST" => "CLIENT_SECRET_POST"
-          case "CLIENT_SECRET_JWT" => "CLIENT_SECRET_JWT"
-          case "PRIVATE_KEY_JWT" => "PRIVATE_KEY_JWT"
-          case "TLS_CLIENT_AUTH" => "TLS_CLIENT_AUTH"
-          case "SELF_SIGNED_TLS_CLIENT_AUTH" => "SELF_SIGNED_TLS_CLIENT_AUTH"
-          case "ATTEST_JWT_CLIENT_AUTH" => "ATTEST_JWT_CLIENT_AUTH"
-          case "SPIFFE_JWT" => "SPIFFE_JWT"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given clientAuthMethodCodec: JsonValueCodec[ClientAuthMethod] = authlete.EnumCodec.withUnknownCase(
+    ClientAuthMethod.values,
+    ClientAuthMethod.`unknown_default_open_api`,
+    "NONE",
+    "CLIENT_SECRET_BASIC",
+    "CLIENT_SECRET_POST",
+    "CLIENT_SECRET_JWT",
+    "PRIVATE_KEY_JWT",
+    "TLS_CLIENT_AUTH",
+    "SELF_SIGNED_TLS_CLIENT_AUTH",
+    "ATTEST_JWT_CLIENT_AUTH",
+    "SPIFFE_JWT",
+    "unknown_default_open_api",
+  )
 end ClientAuthMethod
 

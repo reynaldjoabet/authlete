@@ -19,32 +19,31 @@ case class DeviceCompleteResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take.  */
-  @named("action") action: Option[DeviceCompleteResponseEnums.Action] = scala.None,
+  @named("action") action: Option[DeviceCompleteResponse.Action] = scala.None,
   /* the claims that the user has consented for the client application to know.  */
   @named("consentedClaims") consentedClaims: Option[Seq[String]] = scala.None
 )
 
-object DeviceCompleteResponseEnums:
+object DeviceCompleteResponse:
   enum Action:
     case `SERVER_ERROR`
     case `USER_CODE_NOT_EXIST`
     case `USER_CODE_EXPIRED`
     case `INVALID_REQUEST`
     case `SUCCESS`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "SERVER_ERROR" => "SERVER_ERROR"
-            case "USER_CODE_NOT_EXIST" => "USER_CODE_NOT_EXIST"
-            case "USER_CODE_EXPIRED" => "USER_CODE_EXPIRED"
-            case "INVALID_REQUEST" => "INVALID_REQUEST"
-            case "SUCCESS" => "SUCCESS"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end DeviceCompleteResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "SERVER_ERROR",
+      "USER_CODE_NOT_EXIST",
+      "USER_CODE_EXPIRED",
+      "INVALID_REQUEST",
+      "SUCCESS",
+      "unknown_default_open_api",
+    )
+end DeviceCompleteResponse

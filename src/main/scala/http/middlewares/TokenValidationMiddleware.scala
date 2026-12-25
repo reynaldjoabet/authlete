@@ -6,7 +6,7 @@ import cats.data.{Kleisli, OptionT}
 import cats.effect.{Clock, Concurrent, Ref, Temporal}
 import cats.syntax.all.*
 
-import authlete.models.{IntrospectionRequest, IntrospectionResponse, IntrospectionResponseEnums}
+import authlete.models.{IntrospectionRequest, IntrospectionResponse}
 import http.middlewares.CorrelationIdMiddleware
 import org.http4s.*
 import org.http4s.dsl.Http4sDsl
@@ -15,7 +15,7 @@ import org.http4s.server.{AuthMiddleware => Http4sAuthMiddleware}
 import org.typelevel.ci.*
 import services.AuthleteApi
 
-given CanEqual[IntrospectionResponseEnums.Action, IntrospectionResponseEnums.Action] =
+given CanEqual[IntrospectionResponse.Action, IntrospectionResponse.Action] =
   CanEqual.derived
 
 given CanEqual[CIString, CIString] = CanEqual.derived
@@ -527,7 +527,7 @@ object TokenValidationMiddleware {
             config: Config
         ): Either[TokenError, ValidatedToken] =
           response.action match {
-            case Some(IntrospectionResponseEnums.Action.OK) =>
+            case Some(IntrospectionResponse.Action.OK) =>
               val validated = ValidatedToken(
                 subject = response.subject,
                 clientId = response.clientId.getOrElse(0L),
@@ -552,17 +552,22 @@ object TokenValidationMiddleware {
               else
                 Right(validated)
 
-            case Some(IntrospectionResponseEnums.Action.UNAUTHORIZED) =>
+            case Some(IntrospectionResponse.Action.UNAUTHORIZED) =>
               Left(TokenError.InvalidToken)
 
-            case Some(IntrospectionResponseEnums.Action.FORBIDDEN) =>
+            case Some(IntrospectionResponse.Action.FORBIDDEN) =>
               Left(TokenError.InsufficientScope(config.requiredScopes))
 
-            case Some(IntrospectionResponseEnums.Action.BAD_REQUEST) =>
+            case Some(IntrospectionResponse.Action.BAD_REQUEST) =>
               Left(TokenError.MissingToken)
 
-            case Some(IntrospectionResponseEnums.Action.INTERNAL_SERVER_ERROR) =>
+            case Some(IntrospectionResponse.Action.INTERNAL_SERVER_ERROR) =>
               Left(TokenError.ServiceError(response.resultMessage.getOrElse("Unknown error")))
+
+            // An action Authlete added after this client was generated. Only OK grants access,
+            // so anything this code does not recognise is a refusal, never a pass.
+            case Some(IntrospectionResponse.Action.`unknown_default_open_api`) =>
+              Left(TokenError.ServiceError("Unrecognised action in introspection response"))
 
             case None =>
               Left(TokenError.ServiceError("No action in introspection response"))

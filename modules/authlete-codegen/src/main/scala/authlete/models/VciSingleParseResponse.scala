@@ -19,33 +19,32 @@ case class VciSingleParseResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the credential endpoint should take. */
-  @named("action") action: Option[VciSingleParseResponseEnums.Action] = scala.None,
+  @named("action") action: Option[VciSingleParseResponse.Action] = scala.None,
   /* The content of the response to the request sender. */
   @named("responseContent") responseContent: Option[String] = scala.None,
   @named("info") info: Option[CredentialRequestInfo] = scala.None
 )
 
-object VciSingleParseResponseEnums:
+object VciSingleParseResponse:
   enum Action:
     case `OK`
     case `BAD_REQUEST`
     case `UNAUTHORIZED`
     case `FORBIDDEN`
     case `INTERNAL_SERVER_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "UNAUTHORIZED" => "UNAUTHORIZED"
-            case "FORBIDDEN" => "FORBIDDEN"
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end VciSingleParseResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "BAD_REQUEST",
+      "UNAUTHORIZED",
+      "FORBIDDEN",
+      "INTERNAL_SERVER_ERROR",
+      "unknown_default_open_api",
+    )
+end VciSingleParseResponse

@@ -16,13 +16,10 @@ import authlete.models.IdpError
 import java.time.OffsetDateTime
 import scala.collection.immutable.Set
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -72,19 +69,18 @@ case class AuditLogs[Auth <: authlete.Authorization] private (baseUrl: String, a
    * @param limit The maximum number of entries to return per page. Values outside the allowed range are clamped; the effective value is echoed back in the response. 
    * @param cursor An opaque cursor returned as `nextCursor` by a previous response. When provided, it takes precedence over the `before` parameter. 
    */
-  def entriesGetIdpApi(after: Option[OffsetDateTime] = scala.None, before: Option[OffsetDateTime] = scala.None, types: Set[String], organizationId: Option[Long] = scala.None, limit: Option[Int] = scala.None, cursor: Option[String] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], AuditEntriesGetResponse]] =
+  def entriesGetIdpApi(after: Option[OffsetDateTime] = scala.None, before: Option[OffsetDateTime] = scala.None, types: Set[String] = Set.empty, organizationId: Option[Long] = scala.None, limit: Option[Int] = scala.None, cursor: Option[String] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], AuditEntriesGetResponse]] =
     val requestURL =
-      uri"$baseUrl/api/audit/entries"
-        .addParams(FormSerializable.serialize("after", after, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("before", before, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("types", types, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("organizationId", organizationId, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("limit", limit, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("cursor", cursor, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "api", "audit", "entries")
+        .addQuerySegments(ParamEncoding.query("after", after, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("before", before, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("types", types, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("organizationId", organizationId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("cursor", cursor, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[AuditEntriesGetResponse])
 
@@ -103,11 +99,10 @@ case class AuditLogs[Auth <: authlete.Authorization] private (baseUrl: String, a
    */
   def typesGetIdpApi(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Set[String]]] =
     val requestURL =
-      uri"$baseUrl/api/audit/types"
+      ParamEncoding.url(baseUrl, "api", "audit", "types")
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[Set[String]])
 

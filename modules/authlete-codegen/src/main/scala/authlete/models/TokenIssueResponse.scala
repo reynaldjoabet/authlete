@@ -20,7 +20,7 @@ case class TokenIssueResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take. */
-  @named("action") action: Option[TokenIssueResponseEnums.Action] = scala.None,
+  @named("action") action: Option[TokenIssueResponse.Action] = scala.None,
   /* The content that the authorization server implementation is to return to the client application. Its format is JSON.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   /* The newly issued access token. This parameter is a non-null value only when the value of `action` parameter is `OK`. */
@@ -68,21 +68,20 @@ case class TokenIssueResponse(
   @named("metadataDocumentUsed") metadataDocumentUsed: Option[Boolean] = scala.None
 )
 
-object TokenIssueResponseEnums:
+object TokenIssueResponse:
   enum Action:
     case `INTERNAL_SERVER_ERROR`
     case `OK`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "OK" => "OK"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end TokenIssueResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "INTERNAL_SERVER_ERROR",
+      "OK",
+      "unknown_default_open_api",
+    )
+end TokenIssueResponse

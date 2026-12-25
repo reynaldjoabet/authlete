@@ -18,13 +18,10 @@ import authlete.models.HskGetListResponse
 import authlete.models.HskGetResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -74,9 +71,9 @@ case class HardwareSecurityKey[Auth <: authlete.Authorization] private (baseUrl:
    * @param hskCreateRequest 
    */
   def createApi(serviceId: String, hskCreateRequest: HskCreateRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], HskCreateResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/hsk/create"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "hsk", "create")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -105,14 +102,13 @@ case class HardwareSecurityKey[Auth <: authlete.Authorization] private (baseUrl:
    * @param handle 
    */
   def deleteApi(serviceId: String, handle: String)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], HskDeleteResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
-    val handlePathParam = PathSerializable.serialize("handle", handle, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
+    val handlePathParam = ParamEncoding.path("handle", handle, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/hsk/delete/${handlePathParam}"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "hsk", "delete", handlePathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[HskDeleteResponse])
 
@@ -136,14 +132,13 @@ case class HardwareSecurityKey[Auth <: authlete.Authorization] private (baseUrl:
    * @param handle 
    */
   def getApi(serviceId: String, handle: String)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], HskGetResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
-    val handlePathParam = PathSerializable.serialize("handle", handle, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
+    val handlePathParam = ParamEncoding.path("handle", handle, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/hsk/get/${handlePathParam}"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "hsk", "get", handlePathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[HskGetResponse])
 
@@ -166,13 +161,12 @@ case class HardwareSecurityKey[Auth <: authlete.Authorization] private (baseUrl:
    * @param serviceId A service ID.
    */
   def getListApi(serviceId: String)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], HskGetListResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/hsk/get/list"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "hsk", "get", "list")
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asJson[HskGetListResponse])
 

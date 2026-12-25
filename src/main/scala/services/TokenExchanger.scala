@@ -12,10 +12,8 @@ import authlete.models.{
   GrantType,
   TokenCreateRequest,
   TokenCreateResponse,
-  TokenCreateResponseEnums,
   TokenInfo,
   TokenResponse,
-  TokenResponseEnums,
   TokenType
 }
 import com.github.plokhotnyuk.jsoniter_scala.core.*
@@ -23,9 +21,9 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.*
 import org.http4s.{MediaType, Response, Status}
 import org.http4s.headers.`Content-Type`
 
-given CanEqual[TokenType, TokenType]                                             = CanEqual.derived
-given CanEqual[GrantType, GrantType]                                             = CanEqual.derived
-given CanEqual[TokenCreateResponseEnums.Action, TokenCreateResponseEnums.Action] = CanEqual.derived
+given CanEqual[TokenType, TokenType]                                   = CanEqual.derived
+given CanEqual[GrantType, GrantType]                                   = CanEqual.derived
+given CanEqual[TokenCreateResponse.Action, TokenCreateResponse.Action] = CanEqual.derived
 
 /**
   * Token Exchange Service implementing RFC 8693.
@@ -214,7 +212,7 @@ object TokenExchanger {
           response match {
             case Right(tcResp) =>
               tcResp.action match {
-                case Some(TokenCreateResponseEnums.Action.OK) =>
+                case Some(TokenCreateResponse.Action.OK) =>
                   Right(
                     TokenExchangeResult(
                       accessToken = extractAccessToken(tcResp),
@@ -225,13 +223,13 @@ object TokenExchanger {
                       issuedTokenType = "urn:ietf:params:oauth:token-type:access_token"
                     )
                   )
-                case Some(TokenCreateResponseEnums.Action.BAD_REQUEST) =>
+                case Some(TokenCreateResponse.Action.BAD_REQUEST) =>
                   Left(
                     TokenExchangeError.InvalidRequest(
                       tcResp.resultMessage.getOrElse("Bad request")
                     )
                   )
-                case Some(TokenCreateResponseEnums.Action.FORBIDDEN) =>
+                case Some(TokenCreateResponse.Action.FORBIDDEN) =>
                   Left(
                     TokenExchangeError.AccessDenied(
                       tcResp.resultMessage.getOrElse("Access denied")

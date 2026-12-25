@@ -19,13 +19,10 @@ import authlete.models.DeviceVerificationRequest
 import authlete.models.DeviceVerificationResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -77,9 +74,9 @@ case class DeviceFlow[Auth <: authlete.Authorization] private (baseUrl: String, 
    * @param deviceAuthorizationRequest 
    */
   def authorizationApi(serviceId: String, deviceAuthorizationRequest: DeviceAuthorizationRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], DeviceAuthorizationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/device/authorization"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "device", "authorization")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -110,9 +107,9 @@ case class DeviceFlow[Auth <: authlete.Authorization] private (baseUrl: String, 
    * @param deviceCompleteRequest 
    */
   def completeApi(serviceId: String, deviceCompleteRequest: DeviceCompleteRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], DeviceCompleteResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/device/complete"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "device", "complete")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -143,9 +140,9 @@ case class DeviceFlow[Auth <: authlete.Authorization] private (baseUrl: String, 
    * @param deviceVerificationRequest 
    */
   def verificationApi(serviceId: String, deviceVerificationRequest: DeviceVerificationRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], DeviceVerificationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/device/verification"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "device", "verification")
 
     basicRequest
       .method(Method.POST, requestURL)

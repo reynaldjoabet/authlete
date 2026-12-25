@@ -19,31 +19,30 @@ case class FederationRegistrationResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take. */
-  @named("action") action: Option[FederationRegistrationResponseEnums.Action] = scala.None,
+  @named("action") action: Option[FederationRegistrationResponse.Action] = scala.None,
   /* The content that the authorization server implementation can use as the value of `WWW-Authenticate` header on errors.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   @named("client") client: Option[Client] = scala.None
 )
 
-object FederationRegistrationResponseEnums:
+object FederationRegistrationResponse:
   enum Action:
     case `OK`
     case `BAD_REQUEST`
     case `NOT_FOUND`
     case `INTERNAL_SERVER_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "NOT_FOUND" => "NOT_FOUND"
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end FederationRegistrationResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "BAD_REQUEST",
+      "NOT_FOUND",
+      "INTERNAL_SERVER_ERROR",
+      "unknown_default_open_api",
+    )
+end FederationRegistrationResponse

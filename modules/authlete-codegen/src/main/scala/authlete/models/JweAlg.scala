@@ -35,33 +35,32 @@ enum JweAlg:
   case `PBES2_HS256_A128KW`
   case `PBES2_HS384_A192KW`
   case `PBES2_HS512_A256KW`
+  case `unknown_default_open_api`
 
 object JweAlg:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given jweAlgCodec: JsonValueCodec[JweAlg] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "RSA1_5" => "RSA1_5"
-          case "RSA_OAEP" => "RSA_OAEP"
-          case "RSA_OAEP_256" => "RSA_OAEP_256"
-          case "A128KW" => "A128KW"
-          case "A192KW" => "A192KW"
-          case "A256KW" => "A256KW"
-          case "DIR" => "DIR"
-          case "ECDH_ES" => "ECDH_ES"
-          case "ECDH_ES_A128KW" => "ECDH_ES_A128KW"
-          case "ECDH_ES_A192KW" => "ECDH_ES_A192KW"
-          case "ECDH_ES_A256KW" => "ECDH_ES_A256KW"
-          case "A128GCMKW" => "A128GCMKW"
-          case "A192GCMKW" => "A192GCMKW"
-          case "A256GCMKW" => "A256GCMKW"
-          case "PBES2_HS256_A128KW" => "PBES2_HS256_A128KW"
-          case "PBES2_HS384_A192KW" => "PBES2_HS384_A192KW"
-          case "PBES2_HS512_A256KW" => "PBES2_HS512_A256KW"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given jweAlgCodec: JsonValueCodec[JweAlg] = authlete.EnumCodec.withUnknownCase(
+    JweAlg.values,
+    JweAlg.`unknown_default_open_api`,
+    "RSA1_5",
+    "RSA_OAEP",
+    "RSA_OAEP_256",
+    "A128KW",
+    "A192KW",
+    "A256KW",
+    "DIR",
+    "ECDH_ES",
+    "ECDH_ES_A128KW",
+    "ECDH_ES_A192KW",
+    "ECDH_ES_A256KW",
+    "A128GCMKW",
+    "A192GCMKW",
+    "A256GCMKW",
+    "PBES2_HS256_A128KW",
+    "PBES2_HS384_A192KW",
+    "PBES2_HS512_A256KW",
+    "unknown_default_open_api",
+  )
 end JweAlg
 

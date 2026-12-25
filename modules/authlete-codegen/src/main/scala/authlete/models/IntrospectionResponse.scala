@@ -21,7 +21,7 @@ case class IntrospectionResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take. */
-  @named("action") action: Option[IntrospectionResponseEnums.Action] = scala.None,
+  @named("action") action: Option[IntrospectionResponse.Action] = scala.None,
   /* The content that the authorization server implementation can use as the value of `WWW-Authenticate` header on errors.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   /* The client ID. */
@@ -93,27 +93,26 @@ case class IntrospectionResponse(
   @named("metadataDocumentUsed") metadataDocumentUsed: Option[Boolean] = scala.None
 )
 
-object IntrospectionResponseEnums:
+object IntrospectionResponse:
   enum Action:
     case `INTERNAL_SERVER_ERROR`
     case `BAD_REQUEST`
     case `UNAUTHORIZED`
     case `FORBIDDEN`
     case `OK`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "UNAUTHORIZED" => "UNAUTHORIZED"
-            case "FORBIDDEN" => "FORBIDDEN"
-            case "OK" => "OK"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end IntrospectionResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "INTERNAL_SERVER_ERROR",
+      "BAD_REQUEST",
+      "UNAUTHORIZED",
+      "FORBIDDEN",
+      "OK",
+      "unknown_default_open_api",
+    )
+end IntrospectionResponse

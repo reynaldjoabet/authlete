@@ -21,7 +21,7 @@ case class TokenResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take. */
-  @named("action") action: Option[TokenResponseEnums.Action] = scala.None,
+  @named("action") action: Option[TokenResponse.Action] = scala.None,
   /* The content that the authorization server implementation is to return to the client application. Its format varies depending on the value of `action` parameter.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   /* The value of `username` request parameter in the token request. The client application must specify username when it uses [Resource Owner Password Grant](https://datatracker.ietf.org/doc/html/rfc6749#section-4.3). In other words, when the value of `grant_type` request parameter is `password`, `username` request parameter must come along.  This parameter has a value only if the value of `grant_type` request parameter is `password` and the token request is valid.  */
@@ -116,7 +116,7 @@ case class TokenResponse(
   @named("metadataDocumentUsed") metadataDocumentUsed: Option[Boolean] = scala.None
 )
 
-object TokenResponseEnums:
+object TokenResponse:
   enum Action:
     case `INTERNAL_SERVER_ERROR`
     case `INVALID_CLIENT`
@@ -127,24 +127,23 @@ object TokenResponseEnums:
     case `JWT_BEARER`
     case `NATIVE_SSO`
     case `ID_TOKEN_REISSUABLE`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "INVALID_CLIENT" => "INVALID_CLIENT"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "PASSWORD" => "PASSWORD"
-            case "OK" => "OK"
-            case "TOKEN_EXCHANGE" => "TOKEN_EXCHANGE"
-            case "JWT_BEARER" => "JWT_BEARER"
-            case "NATIVE_SSO" => "NATIVE_SSO"
-            case "ID_TOKEN_REISSUABLE" => "ID_TOKEN_REISSUABLE"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end TokenResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "INTERNAL_SERVER_ERROR",
+      "INVALID_CLIENT",
+      "BAD_REQUEST",
+      "PASSWORD",
+      "OK",
+      "TOKEN_EXCHANGE",
+      "JWT_BEARER",
+      "NATIVE_SSO",
+      "ID_TOKEN_REISSUABLE",
+      "unknown_default_open_api",
+    )
+end TokenResponse

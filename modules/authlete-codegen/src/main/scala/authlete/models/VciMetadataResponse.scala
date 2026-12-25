@@ -19,28 +19,27 @@ case class VciMetadataResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the implementation of the credential issuer metadata endpoint (`/.well-known/openid-credential-issuer`) should take after getting a response from Authlete's `/vci/metadata` API.  */
-  @named("action") action: Option[VciMetadataResponseEnums.Action] = scala.None,
+  @named("action") action: Option[VciMetadataResponse.Action] = scala.None,
   /* Get the content that the implementation of the credential issuer metadata endpoint should use when it constructs a response.  */
   @named("responseContent") responseContent: Option[String] = scala.None
 )
 
-object VciMetadataResponseEnums:
+object VciMetadataResponse:
   enum Action:
     case `OK`
     case `NOT_FOUND`
     case `INTERNAL_SERVER_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "NOT_FOUND" => "NOT_FOUND"
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end VciMetadataResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "NOT_FOUND",
+      "INTERNAL_SERVER_ERROR",
+      "unknown_default_open_api",
+    )
+end VciMetadataResponse

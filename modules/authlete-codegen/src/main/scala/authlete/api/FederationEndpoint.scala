@@ -17,13 +17,10 @@ import authlete.models.FederationRegistrationRequest
 import authlete.models.FederationRegistrationResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -75,9 +72,9 @@ case class FederationEndpoint[Auth <: authlete.Authorization] private (baseUrl: 
    * @param federationConfigurationApiRequest 
    */
   def configurationApi(serviceId: String, federationConfigurationApiRequest: FederationConfigurationApiRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], FederationConfigurationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/federation/configuration"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "federation", "configuration")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -108,9 +105,9 @@ case class FederationEndpoint[Auth <: authlete.Authorization] private (baseUrl: 
    * @param federationRegistrationRequest 
    */
   def registrationApi(serviceId: String, federationRegistrationRequest: FederationRegistrationRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], FederationRegistrationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/federation/registration"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "federation", "registration")
 
     basicRequest
       .method(Method.POST, requestURL)

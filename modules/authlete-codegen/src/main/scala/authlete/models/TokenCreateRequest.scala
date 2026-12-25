@@ -62,5 +62,5 @@ case class TokenCreateRequest(
   @named("metadataDocumentUsed") metadataDocumentUsed: Option[Boolean] = scala.None
 )
 
-object TokenCreateRequestEnums:
-end TokenCreateRequestEnums
+object TokenCreateRequest:
+end TokenCreateRequest

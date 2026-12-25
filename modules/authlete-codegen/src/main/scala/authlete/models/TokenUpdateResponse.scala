@@ -19,7 +19,7 @@ case class TokenUpdateResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take. */
-  @named("action") action: Option[TokenUpdateResponseEnums.Action] = scala.None,
+  @named("action") action: Option[TokenUpdateResponse.Action] = scala.None,
   /* The access token which has been specified by the request. */
   @named("accessToken") accessToken: Option[String] = scala.None,
   /* The date at which the access token will expire.  */
@@ -39,27 +39,26 @@ case class TokenUpdateResponse(
   @named("refreshTokenExpiresAt") refreshTokenExpiresAt: Option[Long] = scala.None
 )
 
-object TokenUpdateResponseEnums:
+object TokenUpdateResponse:
   enum Action:
     case `INTERNAL_SERVER_ERROR`
     case `BAD_REQUEST`
     case `FORBIDDEN`
     case `NOT_FOUND`
     case `OK`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "FORBIDDEN" => "FORBIDDEN"
-            case "NOT_FOUND" => "NOT_FOUND"
-            case "OK" => "OK"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end TokenUpdateResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "INTERNAL_SERVER_ERROR",
+      "BAD_REQUEST",
+      "FORBIDDEN",
+      "NOT_FOUND",
+      "OK",
+      "unknown_default_open_api",
+    )
+end TokenUpdateResponse

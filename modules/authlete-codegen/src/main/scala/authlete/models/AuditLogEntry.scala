@@ -19,7 +19,7 @@ case class AuditLogEntry(
   /* The audit event type (e.g. service.create, security.login). */
   @named("event") event: Option[String] = scala.None,
   /* Whether the action completed successfully or failed. */
-  @named("status") status: Option[AuditLogEntryEnums.Status] = scala.None,
+  @named("status") status: Option[AuditLogEntry.Status] = scala.None,
   /* When the event occurred (ISO 8601). May be null for entries without a recorded timestamp; such entries are only returned on the first page of results.  */
   @named("timestamp") timestamp: Option[OffsetDateTime] = scala.None,
   /* The cluster or region where the event occurred. */
@@ -36,21 +36,20 @@ case class AuditLogEntry(
   @named("details") details: Option[Map[String, io.circe.Json]] = scala.None
 )
 
-object AuditLogEntryEnums:
+object AuditLogEntry:
   enum Status:
     case `completed`
     case `failed`
+    case `unknown_default_open_api`
 
   object Status:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given statusCodec: JsonValueCodec[Status] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "completed" => "completed"
-            case "failed" => "failed"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end AuditLogEntryEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given statusCodec: JsonValueCodec[Status] = authlete.EnumCodec.withUnknownCase(
+      Status.values,
+      Status.`unknown_default_open_api`,
+      "completed",
+      "failed",
+      "unknown_default_open_api",
+    )
+end AuditLogEntry

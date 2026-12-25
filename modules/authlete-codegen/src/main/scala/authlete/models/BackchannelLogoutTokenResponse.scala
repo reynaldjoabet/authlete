@@ -19,30 +19,29 @@ case class BackchannelLogoutTokenResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the API caller should take.  */
-  @named("action") action: Option[BackchannelLogoutTokenResponseEnums.Action] = scala.None,
+  @named("action") action: Option[BackchannelLogoutTokenResponse.Action] = scala.None,
   /* The logout token issued for the client. The caller should deliver this token to the client's `backchannelLogoutUri`.  */
   @named("logoutToken") logoutToken: Option[String] = scala.None,
   /* The backchannel logout URI of the client. The caller should POST the `logoutToken` to this URI.  */
   @named("backchannelLogoutUri") backchannelLogoutUri: Option[String] = scala.None
 )
 
-object BackchannelLogoutTokenResponseEnums:
+object BackchannelLogoutTokenResponse:
   enum Action:
     case `OK`
     case `SERVER_ERROR`
     case `CALLER_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "SERVER_ERROR" => "SERVER_ERROR"
-            case "CALLER_ERROR" => "CALLER_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end BackchannelLogoutTokenResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "SERVER_ERROR",
+      "CALLER_ERROR",
+      "unknown_default_open_api",
+    )
+end BackchannelLogoutTokenResponse

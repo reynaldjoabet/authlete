@@ -21,7 +21,7 @@ case class BackchannelAuthenticationCompleteResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take.  */
-  @named("action") action: Option[BackchannelAuthenticationCompleteResponseEnums.Action] = scala.None,
+  @named("action") action: Option[BackchannelAuthenticationCompleteResponse.Action] = scala.None,
   /* The content that the authorization server implementation is to return to the client application. Its format varies depending on the value of `action` parameter.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   /* The client ID of the client application that has made the backchannel authentication request.  */
@@ -74,23 +74,22 @@ case class BackchannelAuthenticationCompleteResponse(
   @named("consentedClaims") consentedClaims: Option[Seq[String]] = scala.None
 )
 
-object BackchannelAuthenticationCompleteResponseEnums:
+object BackchannelAuthenticationCompleteResponse:
   enum Action:
     case `SERVER_ERROR`
     case `NO_ACTION`
     case `NOTIFICATION`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "SERVER_ERROR" => "SERVER_ERROR"
-            case "NO_ACTION" => "NO_ACTION"
-            case "NOTIFICATION" => "NOTIFICATION"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end BackchannelAuthenticationCompleteResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "SERVER_ERROR",
+      "NO_ACTION",
+      "NOTIFICATION",
+      "unknown_default_open_api",
+    )
+end BackchannelAuthenticationCompleteResponse

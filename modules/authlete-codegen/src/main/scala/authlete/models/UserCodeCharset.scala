@@ -20,18 +20,17 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 enum UserCodeCharset:
   case `BASE20`
   case `NUMERIC`
+  case `unknown_default_open_api`
 
 object UserCodeCharset:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given userCodeCharsetCodec: JsonValueCodec[UserCodeCharset] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "BASE20" => "BASE20"
-          case "NUMERIC" => "NUMERIC"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given userCodeCharsetCodec: JsonValueCodec[UserCodeCharset] = authlete.EnumCodec.withUnknownCase(
+    UserCodeCharset.values,
+    UserCodeCharset.`unknown_default_open_api`,
+    "BASE20",
+    "NUMERIC",
+    "unknown_default_open_api",
+  )
 end UserCodeCharset
 

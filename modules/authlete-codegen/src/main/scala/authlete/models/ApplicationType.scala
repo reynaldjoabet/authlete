@@ -20,18 +20,17 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 enum ApplicationType:
   case `WEB`
   case `NATIVE`
+  case `unknown_default_open_api`
 
 object ApplicationType:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given applicationTypeCodec: JsonValueCodec[ApplicationType] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "WEB" => "WEB"
-          case "NATIVE" => "NATIVE"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given applicationTypeCodec: JsonValueCodec[ApplicationType] = authlete.EnumCodec.withUnknownCase(
+    ApplicationType.values,
+    ApplicationType.`unknown_default_open_api`,
+    "WEB",
+    "NATIVE",
+    "unknown_default_open_api",
+  )
 end ApplicationType
 

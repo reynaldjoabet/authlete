@@ -23,24 +23,23 @@ enum ResponseType:
   case `CODE_ID_TOKEN`
   case `ID_TOKEN_TOKEN`
   case `CODE_ID_TOKEN_TOKEN`
+  case `unknown_default_open_api`
 
 object ResponseType:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given responseTypeCodec: JsonValueCodec[ResponseType] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "NONE" => "NONE"
-          case "CODE" => "CODE"
-          case "TOKEN" => "TOKEN"
-          case "ID_TOKEN" => "ID_TOKEN"
-          case "CODE_TOKEN" => "CODE_TOKEN"
-          case "CODE_ID_TOKEN" => "CODE_ID_TOKEN"
-          case "ID_TOKEN_TOKEN" => "ID_TOKEN_TOKEN"
-          case "CODE_ID_TOKEN_TOKEN" => "CODE_ID_TOKEN_TOKEN"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given responseTypeCodec: JsonValueCodec[ResponseType] = authlete.EnumCodec.withUnknownCase(
+    ResponseType.values,
+    ResponseType.`unknown_default_open_api`,
+    "NONE",
+    "CODE",
+    "TOKEN",
+    "ID_TOKEN",
+    "CODE_TOKEN",
+    "CODE_ID_TOKEN",
+    "ID_TOKEN_TOKEN",
+    "CODE_ID_TOKEN_TOKEN",
+    "unknown_default_open_api",
+  )
 end ResponseType
 

@@ -19,28 +19,27 @@ case class NativeSsoLogoutResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the API caller should take.  */
-  @named("action") action: Option[NativeSsoLogoutResponseEnums.Action] = scala.None,
+  @named("action") action: Option[NativeSsoLogoutResponse.Action] = scala.None,
   /* The number of deleted access/refresh token records.  */
   @named("count") count: Option[Int] = scala.None
 )
 
-object NativeSsoLogoutResponseEnums:
+object NativeSsoLogoutResponse:
   enum Action:
     case `OK`
     case `SERVER_ERROR`
     case `CALLER_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "SERVER_ERROR" => "SERVER_ERROR"
-            case "CALLER_ERROR" => "CALLER_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end NativeSsoLogoutResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "SERVER_ERROR",
+      "CALLER_ERROR",
+      "unknown_default_open_api",
+    )
+end NativeSsoLogoutResponse

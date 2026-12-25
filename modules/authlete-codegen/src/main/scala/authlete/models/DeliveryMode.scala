@@ -18,19 +18,18 @@ enum DeliveryMode:
   case `PING`
   case `POLL`
   case `PUSH`
+  case `unknown_default_open_api`
 
 object DeliveryMode:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given deliveryModeCodec: JsonValueCodec[DeliveryMode] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "PING" => "PING"
-          case "POLL" => "POLL"
-          case "PUSH" => "PUSH"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given deliveryModeCodec: JsonValueCodec[DeliveryMode] = authlete.EnumCodec.withUnknownCase(
+    DeliveryMode.values,
+    DeliveryMode.`unknown_default_open_api`,
+    "PING",
+    "POLL",
+    "PUSH",
+    "unknown_default_open_api",
+  )
 end DeliveryMode
 

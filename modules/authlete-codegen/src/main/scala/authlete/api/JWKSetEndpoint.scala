@@ -14,13 +14,10 @@ package authlete.api
 import authlete.models.Result
 import authlete.models.ServiceJwksGetResponse
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -74,16 +71,15 @@ case class JWKSetEndpoint[Auth <: authlete.Authorization] private (baseUrl: Stri
    * @param pretty This boolean value indicates whether the JSON in the response should be formatted or not. If `true`, the JSON in the response is pretty-formatted. The default value is `false`.
    */
   def jwksGetApi(serviceId: String, includePrivateKeys: Option[Boolean] = scala.None, pretty: Option[Boolean] = scala.None)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ServiceJwksGetResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/service/jwks/get"
-        .addParams(FormSerializable.serialize("includePrivateKeys", includePrivateKeys, FormStyleFormat.FORM, true)*)
-        .addParams(FormSerializable.serialize("pretty", pretty, FormStyleFormat.FORM, true)*)
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "service", "jwks", "get")
+        .addQuerySegments(ParamEncoding.query("includePrivateKeys", includePrivateKeys, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("pretty", pretty, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
-      .response(asJson[ServiceJwksGetResponse])
+      .response(onlyForStatus(code => code == 200, asJson[ServiceJwksGetResponse]))
 
 end JWKSetEndpoint

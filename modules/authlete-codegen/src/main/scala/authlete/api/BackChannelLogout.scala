@@ -15,13 +15,10 @@ import authlete.models.BackchannelLogoutTokenRequest
 import authlete.models.BackchannelLogoutTokenResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -73,9 +70,9 @@ case class BackChannelLogout[Auth <: authlete.Authorization] private (baseUrl: S
    * @param backchannelLogoutTokenRequest 
    */
   def logoutTokenApi(serviceId: String, backchannelLogoutTokenRequest: BackchannelLogoutTokenRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], BackchannelLogoutTokenResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/backchannel/logout/token"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "backchannel", "logout", "token")
 
     basicRequest
       .method(Method.POST, requestURL)

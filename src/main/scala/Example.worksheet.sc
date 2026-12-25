@@ -208,7 +208,7 @@ Long.MaxValue - 26478243745571L
 val auth = AuthorizationResponse(
   Some("A004001"),
   Some("[A004001] Authlete has successfully issued a ticket to the service (API Key = 21653835348762) for the authorization request from the client (ID = 26478243745571). [response_type=code, openid=false]"),
-  Some(AuthorizationResponseEnums.Action.INTERACTION),
+  Some(AuthorizationResponse.Action.INTERACTION),
   None,
   None,
   None,

@@ -19,7 +19,7 @@ case class UserinfoIssueResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take. */
-  @named("action") action: Option[UserinfoIssueResponseEnums.Action] = scala.None,
+  @named("action") action: Option[UserinfoIssueResponse.Action] = scala.None,
   /* The content that the authorization server implementation can use as the value of `WWW-Authenticate` header on errors.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   /* The signature header of the response message.  */
@@ -30,7 +30,7 @@ case class UserinfoIssueResponse(
   @named("contentDigest") contentDigest: Option[String] = scala.None
 )
 
-object UserinfoIssueResponseEnums:
+object UserinfoIssueResponse:
   enum Action:
     case `INTERNAL_SERVER_ERROR`
     case `BAD_REQUEST`
@@ -38,21 +38,20 @@ object UserinfoIssueResponseEnums:
     case `FORBIDDEN`
     case `JSON`
     case `JWT`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "UNAUTHORIZED" => "UNAUTHORIZED"
-            case "FORBIDDEN" => "FORBIDDEN"
-            case "JSON" => "JSON"
-            case "JWT" => "JWT"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end UserinfoIssueResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "INTERNAL_SERVER_ERROR",
+      "BAD_REQUEST",
+      "UNAUTHORIZED",
+      "FORBIDDEN",
+      "JSON",
+      "JWT",
+      "unknown_default_open_api",
+    )
+end UserinfoIssueResponse

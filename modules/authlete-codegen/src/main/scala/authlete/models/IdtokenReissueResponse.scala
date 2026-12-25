@@ -19,30 +19,29 @@ case class IdtokenReissueResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the implementation of the token endpoint should take. */
-  @named("action") action: Option[IdtokenReissueResponseEnums.Action] = scala.None,
+  @named("action") action: Option[IdtokenReissueResponse.Action] = scala.None,
   /* The response content that can be used as the message body of the token response that should be returned from the token endpoint.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   /* The reissued ID token  */
   @named("idToken") idToken: Option[String] = scala.None
 )
 
-object IdtokenReissueResponseEnums:
+object IdtokenReissueResponse:
   enum Action:
     case `OK`
     case `INTERNAL_SERVER_ERROR`
     case `CALLER_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "CALLER_ERROR" => "CALLER_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end IdtokenReissueResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "INTERNAL_SERVER_ERROR",
+      "CALLER_ERROR",
+      "unknown_default_open_api",
+    )
+end IdtokenReissueResponse

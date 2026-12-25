@@ -14,13 +14,10 @@ package authlete.api
 import authlete.models.InfoResponse
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -67,11 +64,10 @@ case class UtilityEndpoints[Auth <: authlete.Authorization] private (baseUrl: St
    */
   def api: sttp.client4.Request[Either[ResponseException[String], InfoResponse]] =
     val requestURL =
-      uri"$baseUrl/api/info"
+      ParamEncoding.url(baseUrl, "api", "info")
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .response(asJson[InfoResponse])
 
   /**
@@ -85,11 +81,10 @@ case class UtilityEndpoints[Auth <: authlete.Authorization] private (baseUrl: St
    */
   def echoApi(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val requestURL =
-      uri"$baseUrl/api/misc/echo"
+      ParamEncoding.url(baseUrl, "api", "misc", "echo")
 
     basicRequest
       .method(Method.GET, requestURL)
-      .contentType("application/json")
       .auth(authConfig)
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 

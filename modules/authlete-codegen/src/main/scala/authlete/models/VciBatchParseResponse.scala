@@ -19,34 +19,33 @@ case class VciBatchParseResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the batch credential endpoint should take. */
-  @named("action") action: Option[VciBatchParseResponseEnums.Action] = scala.None,
+  @named("action") action: Option[VciBatchParseResponse.Action] = scala.None,
   /* The content of the response to the request sender. */
   @named("responseContent") responseContent: Option[String] = scala.None,
   /* Information about the credential requests in the batch credential request.  */
   @named("info") info: Option[Seq[CredentialRequestInfo]] = scala.None
 )
 
-object VciBatchParseResponseEnums:
+object VciBatchParseResponse:
   enum Action:
     case `OK`
     case `BAD_REQUEST`
     case `UNAUTHORIZED`
     case `FORBIDDEN`
     case `INTERNAL_SERVER_ERROR`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "OK" => "OK"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "UNAUTHORIZED" => "UNAUTHORIZED"
-            case "FORBIDDEN" => "FORBIDDEN"
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end VciBatchParseResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "OK",
+      "BAD_REQUEST",
+      "UNAUTHORIZED",
+      "FORBIDDEN",
+      "INTERNAL_SERVER_ERROR",
+      "unknown_default_open_api",
+    )
+end VciBatchParseResponse

@@ -21,7 +21,7 @@ case class DeviceAuthorizationResponse(
   /* A short message which explains the result of the API call. */
   @named("resultMessage") resultMessage: Option[String] = scala.None,
   /* The next action that the authorization server implementation should take. */
-  @named("action") action: Option[DeviceAuthorizationResponseEnums.Action] = scala.None,
+  @named("action") action: Option[DeviceAuthorizationResponse.Action] = scala.None,
   /* The content that the authorization server implementation is to return to the client application. Its format varies depending on the value of `action` parameter.  */
   @named("responseContent") responseContent: Option[String] = scala.None,
   /* The client ID of the client application that has made the device authorization request.  */
@@ -79,25 +79,24 @@ case class DeviceAuthorizationResponse(
   @named("metadataDocumentUsed") metadataDocumentUsed: Option[Boolean] = scala.None
 )
 
-object DeviceAuthorizationResponseEnums:
+object DeviceAuthorizationResponse:
   enum Action:
     case `INTERNAL_SERVER_ERROR`
     case `BAD_REQUEST`
     case `UNAUTHORIZED`
     case `OK`
+    case `unknown_default_open_api`
 
   object Action:
-    import com.github.plokhotnyuk.jsoniter_scala.macros.*
     import com.github.plokhotnyuk.jsoniter_scala.core.*
-    given actionCodec: JsonValueCodec[Action] = JsonCodecMaker.make {
-      CodecMakerConfig
-        .withAdtLeafClassNameMapper { x =>
-          JsonCodecMaker.simpleClassName(x) match
-            case "INTERNAL_SERVER_ERROR" => "INTERNAL_SERVER_ERROR"
-            case "BAD_REQUEST" => "BAD_REQUEST"
-            case "UNAUTHORIZED" => "UNAUTHORIZED"
-            case "OK" => "OK"
-        }
-        .withDiscriminatorFieldName(scala.None)
-    }
-end DeviceAuthorizationResponseEnums
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+      Action.values,
+      Action.`unknown_default_open_api`,
+      "INTERNAL_SERVER_ERROR",
+      "BAD_REQUEST",
+      "UNAUTHORIZED",
+      "OK",
+      "unknown_default_open_api",
+    )
+end DeviceAuthorizationResponse

@@ -17,13 +17,10 @@ import authlete.models.UserinfoIssueResponse
 import authlete.models.UserinfoRequest
 import authlete.models.UserinfoResponse
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -75,9 +72,9 @@ case class UserInfoEndpoint[Auth <: authlete.Authorization] private (baseUrl: St
    * @param userinfoRequest 
    */
   def userinfoApi(serviceId: String, userinfoRequest: UserinfoRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], UserinfoResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/userinfo"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "userinfo")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -108,9 +105,9 @@ case class UserInfoEndpoint[Auth <: authlete.Authorization] private (baseUrl: St
    * @param userinfoIssueRequest 
    */
   def userinfoIssueApi(serviceId: String, userinfoIssueRequest: UserinfoIssueRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], UserinfoIssueResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/auth/userinfo/issue"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "auth", "userinfo", "issue")
 
     basicRequest
       .method(Method.POST, requestURL)

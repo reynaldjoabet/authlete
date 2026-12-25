@@ -17,13 +17,10 @@ import authlete.models.ClientRegistrationResponse
 import authlete.models.ClientRegistrationUpdateApiRequest
 import authlete.models.Result
 import authlete.JsonSupport.{*, given}
-import authlete.FormSerializable
-import authlete.FormStyleFormat
-import authlete.HeaderSerializable
+import authlete.ParamEncoding
+import authlete.ParamSerializer
 import authlete.ApiKeyLocation
-import authlete.PathStyleFormat
-import authlete.PathSerializable
-import authlete.CookieSerializable
+import authlete.ParamStyle
 import authlete.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -75,9 +72,9 @@ case class DynamicClientRegistration[Auth <: authlete.Authorization] private (ba
    * @param clientRegistrationApiRequest 
    */
   def registrationApi(serviceId: String, clientRegistrationApiRequest: ClientRegistrationApiRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ClientRegistrationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/client/registration"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "client", "registration")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -108,9 +105,9 @@ case class DynamicClientRegistration[Auth <: authlete.Authorization] private (ba
    * @param clientRegistrationGetApiRequest 
    */
   def registrationDeleteApi(serviceId: String, clientRegistrationGetApiRequest: ClientRegistrationGetApiRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ClientRegistrationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/client/registration/delete"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "client", "registration", "delete")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -141,9 +138,9 @@ case class DynamicClientRegistration[Auth <: authlete.Authorization] private (ba
    * @param clientRegistrationGetApiRequest 
    */
   def registrationGetApi(serviceId: String, clientRegistrationGetApiRequest: ClientRegistrationGetApiRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ClientRegistrationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/client/registration/get"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "client", "registration", "get")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -174,9 +171,9 @@ case class DynamicClientRegistration[Auth <: authlete.Authorization] private (ba
    * @param clientRegistrationUpdateApiRequest 
    */
   def registrationUpdateApi(serviceId: String, clientRegistrationUpdateApiRequest: ClientRegistrationUpdateApiRequest)(using Auth <:< authlete.Authorization.BearerToken): sttp.client4.Request[Either[ResponseException[String], ClientRegistrationResponse]] =
-    val serviceIdPathParam = PathSerializable.serialize("serviceId", serviceId, PathStyleFormat.SIMPLE, false)
+    val serviceIdPathParam = ParamEncoding.path("serviceId", serviceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      uri"$baseUrl/api/${serviceIdPathParam}/client/registration/update"
+      ParamEncoding.url(baseUrl, "api", serviceIdPathParam, "client", "registration", "update")
 
     basicRequest
       .method(Method.POST, requestURL)

@@ -20,18 +20,17 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 enum ClientType:
   case `PUBLIC`
   case `CONFIDENTIAL`
+  case `unknown_default_open_api`
 
 object ClientType:
-  import com.github.plokhotnyuk.jsoniter_scala.macros.*
   import com.github.plokhotnyuk.jsoniter_scala.core.*
-  given clientTypeCodec: JsonValueCodec[ClientType] = JsonCodecMaker.make {
-    CodecMakerConfig
-      .withAdtLeafClassNameMapper { x =>
-        JsonCodecMaker.simpleClassName(x) match
-          case "PUBLIC" => "PUBLIC"
-          case "CONFIDENTIAL" => "CONFIDENTIAL"
-      }
-      .withDiscriminatorFieldName(scala.None)
-  }
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given clientTypeCodec: JsonValueCodec[ClientType] = authlete.EnumCodec.withUnknownCase(
+    ClientType.values,
+    ClientType.`unknown_default_open_api`,
+    "PUBLIC",
+    "CONFIDENTIAL",
+    "unknown_default_open_api",
+  )
 end ClientType
 
