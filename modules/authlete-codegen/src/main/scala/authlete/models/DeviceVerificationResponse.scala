@@ -69,18 +69,15 @@ object DeviceVerificationResponse:
     case `NOT_EXIST`
     case `EXPIRED`
     case `VALID`
-    case `unknown_default_open_api`
 
   object Action:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec(
       Action.values,
-      Action.`unknown_default_open_api`,
       "INTERNAL_SERVER_ERROR",
       "NOT_EXIST",
       "EXPIRED",
       "VALID",
-      "unknown_default_open_api",
     )
 end DeviceVerificationResponse

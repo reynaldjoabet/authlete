@@ -16,16 +16,13 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 enum Sns:
   case `FACEBOOK`
-  case `unknown_default_open_api`
 
 object Sns:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given snsCodec: JsonValueCodec[Sns] = authlete.EnumCodec.withUnknownCase(
+  given snsCodec: JsonValueCodec[Sns] = authlete.EnumCodec(
     Sns.values,
-    Sns.`unknown_default_open_api`,
     "FACEBOOK",
-    "unknown_default_open_api",
   )
 end Sns
 

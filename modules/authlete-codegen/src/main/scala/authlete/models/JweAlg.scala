@@ -35,14 +35,12 @@ enum JweAlg:
   case `PBES2_HS256_A128KW`
   case `PBES2_HS384_A192KW`
   case `PBES2_HS512_A256KW`
-  case `unknown_default_open_api`
 
 object JweAlg:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given jweAlgCodec: JsonValueCodec[JweAlg] = authlete.EnumCodec.withUnknownCase(
+  given jweAlgCodec: JsonValueCodec[JweAlg] = authlete.EnumCodec(
     JweAlg.values,
-    JweAlg.`unknown_default_open_api`,
     "RSA1_5",
     "RSA_OAEP",
     "RSA_OAEP_256",
@@ -60,7 +58,6 @@ object JweAlg:
     "PBES2_HS256_A128KW",
     "PBES2_HS384_A192KW",
     "PBES2_HS512_A256KW",
-    "unknown_default_open_api",
   )
 end JweAlg
 

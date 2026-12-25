@@ -51,16 +51,7 @@ class ActionCoverageSpec extends FunSuite {
 
   private val authleteApi = AuthleteApi[IO](authlete, noBackend)
 
-  /**
-    * The case the generator adds to every enum for a value the spec does not list
-    * (`enumUnknownDefaultCase`). Authlete never sends it, and no table maps it, on purpose: an
-    * action newer than this client must reach `ResponseUtil.unexpectedAction` and fail as a 500,
-    * not be answered as though it were understood. Mapping it would still fail below, as phantom.
-    */
-  private val UnknownCase = "unknown_default_open_api"
-
-  private def check(endpoint: String, mapped: Set[String], actualWithUnknown: Set[String]): Unit = {
-    val actual    = actualWithUnknown - UnknownCase
+  private def check(endpoint: String, mapped: Set[String], actual: Set[String]): Unit = {
     val unhandled = actual -- mapped
     val phantom   = mapped -- actual
 

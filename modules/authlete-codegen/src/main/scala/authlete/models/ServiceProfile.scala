@@ -17,17 +17,14 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 enum ServiceProfile:
   case `FAPI`
   case `OPEN_BANKING`
-  case `unknown_default_open_api`
 
 object ServiceProfile:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given serviceProfileCodec: JsonValueCodec[ServiceProfile] = authlete.EnumCodec.withUnknownCase(
+  given serviceProfileCodec: JsonValueCodec[ServiceProfile] = authlete.EnumCodec(
     ServiceProfile.values,
-    ServiceProfile.`unknown_default_open_api`,
     "FAPI",
     "OPEN_BANKING",
-    "unknown_default_open_api",
   )
 end ServiceProfile
 

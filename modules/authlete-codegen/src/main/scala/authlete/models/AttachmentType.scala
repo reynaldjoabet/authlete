@@ -20,17 +20,14 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 enum AttachmentType:
   case `EMBEDDED`
   case `EXTERNAL`
-  case `unknown_default_open_api`
 
 object AttachmentType:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given attachmentTypeCodec: JsonValueCodec[AttachmentType] = authlete.EnumCodec.withUnknownCase(
+  given attachmentTypeCodec: JsonValueCodec[AttachmentType] = authlete.EnumCodec(
     AttachmentType.values,
-    AttachmentType.`unknown_default_open_api`,
     "EMBEDDED",
     "EXTERNAL",
-    "unknown_default_open_api",
   )
 end AttachmentType
 

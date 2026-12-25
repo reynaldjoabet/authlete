@@ -28,14 +28,12 @@ enum GrantType:
   case `TOKEN_EXCHANGE`
   case `JWT_BEARER`
   case `PRE_AUTHORIZED_CODE`
-  case `unknown_default_open_api`
 
 object GrantType:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given grantTypeCodec: JsonValueCodec[GrantType] = authlete.EnumCodec.withUnknownCase(
+  given grantTypeCodec: JsonValueCodec[GrantType] = authlete.EnumCodec(
     GrantType.values,
-    GrantType.`unknown_default_open_api`,
     "AUTHORIZATION_CODE",
     "IMPLICIT",
     "PASSWORD",
@@ -46,7 +44,6 @@ object GrantType:
     "TOKEN_EXCHANGE",
     "JWT_BEARER",
     "PRE_AUTHORIZED_CODE",
-    "unknown_default_open_api",
   )
 end GrantType
 

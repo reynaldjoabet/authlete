@@ -31,19 +31,16 @@ object VciBatchIssueResponse:
     case `FORBIDDEN`
     case `INTERNAL_SERVER_ERROR`
     case `CALLER_ERROR`
-    case `unknown_default_open_api`
 
   object Action:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec(
       Action.values,
-      Action.`unknown_default_open_api`,
       "OK",
       "UNAUTHORIZED",
       "FORBIDDEN",
       "INTERNAL_SERVER_ERROR",
       "CALLER_ERROR",
-      "unknown_default_open_api",
     )
 end VciBatchIssueResponse

@@ -79,17 +79,14 @@ object BackchannelAuthenticationCompleteResponse:
     case `SERVER_ERROR`
     case `NO_ACTION`
     case `NOTIFICATION`
-    case `unknown_default_open_api`
 
   object Action:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec(
       Action.values,
-      Action.`unknown_default_open_api`,
       "SERVER_ERROR",
       "NO_ACTION",
       "NOTIFICATION",
-      "unknown_default_open_api",
     )
 end BackchannelAuthenticationCompleteResponse

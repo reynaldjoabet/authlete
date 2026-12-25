@@ -33,14 +33,12 @@ enum JwsAlg:
   case `PS512`
   case `ES256K`
   case `EdDSA`
-  case `unknown_default_open_api`
 
 object JwsAlg:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given jwsAlgCodec: JsonValueCodec[JwsAlg] = authlete.EnumCodec.withUnknownCase(
+  given jwsAlgCodec: JsonValueCodec[JwsAlg] = authlete.EnumCodec(
     JwsAlg.values,
-    JwsAlg.`unknown_default_open_api`,
     "NONE",
     "HS256",
     "HS384",
@@ -56,7 +54,6 @@ object JwsAlg:
     "PS512",
     "ES256K",
     "EdDSA",
-    "unknown_default_open_api",
   )
 end JwsAlg
 

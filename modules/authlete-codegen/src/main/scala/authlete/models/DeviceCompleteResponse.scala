@@ -31,19 +31,16 @@ object DeviceCompleteResponse:
     case `USER_CODE_EXPIRED`
     case `INVALID_REQUEST`
     case `SUCCESS`
-    case `unknown_default_open_api`
 
   object Action:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec(
       Action.values,
-      Action.`unknown_default_open_api`,
       "SERVER_ERROR",
       "USER_CODE_NOT_EXIST",
       "USER_CODE_EXPIRED",
       "INVALID_REQUEST",
       "SUCCESS",
-      "unknown_default_open_api",
     )
 end DeviceCompleteResponse

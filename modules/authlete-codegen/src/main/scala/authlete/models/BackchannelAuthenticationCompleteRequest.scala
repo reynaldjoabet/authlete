@@ -57,17 +57,14 @@ object BackchannelAuthenticationCompleteRequest:
     case `TRANSACTION_FAILED`
     case `ACCESS_DENIED`
     case `AUTHORIZED`
-    case `unknown_default_open_api`
 
   object Result:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given resultCodec: JsonValueCodec[Result] = authlete.EnumCodec.withUnknownCase(
+    given resultCodec: JsonValueCodec[Result] = authlete.EnumCodec(
       Result.values,
-      Result.`unknown_default_open_api`,
       "TRANSACTION_FAILED",
       "ACCESS_DENIED",
       "AUTHORIZED",
-      "unknown_default_open_api",
     )
 end BackchannelAuthenticationCompleteRequest

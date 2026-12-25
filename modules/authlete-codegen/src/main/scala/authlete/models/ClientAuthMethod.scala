@@ -27,14 +27,12 @@ enum ClientAuthMethod:
   case `SELF_SIGNED_TLS_CLIENT_AUTH`
   case `ATTEST_JWT_CLIENT_AUTH`
   case `SPIFFE_JWT`
-  case `unknown_default_open_api`
 
 object ClientAuthMethod:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given clientAuthMethodCodec: JsonValueCodec[ClientAuthMethod] = authlete.EnumCodec.withUnknownCase(
+  given clientAuthMethodCodec: JsonValueCodec[ClientAuthMethod] = authlete.EnumCodec(
     ClientAuthMethod.values,
-    ClientAuthMethod.`unknown_default_open_api`,
     "NONE",
     "CLIENT_SECRET_BASIC",
     "CLIENT_SECRET_POST",
@@ -44,7 +42,6 @@ object ClientAuthMethod:
     "SELF_SIGNED_TLS_CLIENT_AUTH",
     "ATTEST_JWT_CLIENT_AUTH",
     "SPIFFE_JWT",
-    "unknown_default_open_api",
   )
 end ClientAuthMethod
 

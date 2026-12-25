@@ -237,14 +237,12 @@ object Client:
     case `QUERY_JWT`
     case `FRAGMENT_JWT`
     case `FORM_POST_JWT`
-    case `unknown_default_open_api`
 
   object ResponseModes:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given responseModesCodec: JsonValueCodec[ResponseModes] = authlete.EnumCodec.withUnknownCase(
+    given responseModesCodec: JsonValueCodec[ResponseModes] = authlete.EnumCodec(
       ResponseModes.values,
-      ResponseModes.`unknown_default_open_api`,
       "QUERY",
       "FRAGMENT",
       "FORM_POST",
@@ -252,7 +250,6 @@ object Client:
       "QUERY_JWT",
       "FRAGMENT_JWT",
       "FORM_POST_JWT",
-      "unknown_default_open_api",
     )
   enum ClientSource:
     case `DYNAMIC_REGISTRATION`
@@ -260,19 +257,16 @@ object Client:
     case `EXPLICIT_REGISTRATION`
     case `METADATA_DOCUMENT`
     case `STATIC_REGISTRATION`
-    case `unknown_default_open_api`
 
   object ClientSource:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given clientSourceCodec: JsonValueCodec[ClientSource] = authlete.EnumCodec.withUnknownCase(
+    given clientSourceCodec: JsonValueCodec[ClientSource] = authlete.EnumCodec(
       ClientSource.values,
-      ClientSource.`unknown_default_open_api`,
       "DYNAMIC_REGISTRATION",
       "AUTOMATIC_REGISTRATION",
       "EXPLICIT_REGISTRATION",
       "METADATA_DOCUMENT",
       "STATIC_REGISTRATION",
-      "unknown_default_open_api",
     )
 end Client

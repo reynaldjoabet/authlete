@@ -38,21 +38,18 @@ object PushedAuthorizationResponse:
     case `FORBIDDEN`
     case `PAYLOAD_TOO_LARGE`
     case `INTERNAL_SERVER_ERROR`
-    case `unknown_default_open_api`
 
   object Action:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec(
       Action.values,
-      Action.`unknown_default_open_api`,
       "CREATED",
       "BAD_REQUEST",
       "UNAUTHORIZED",
       "FORBIDDEN",
       "PAYLOAD_TOO_LARGE",
       "INTERNAL_SERVER_ERROR",
-      "unknown_default_open_api",
     )
   enum ClientAuthMethod:
     case `NONE`
@@ -64,14 +61,12 @@ object PushedAuthorizationResponse:
     case `SELF_SIGNED_TLS_CLIENT_AUTH`
     case `ATTEST_JWT_CLIENT_AUTH`
     case `SPIFFE_JWT`
-    case `unknown_default_open_api`
 
   object ClientAuthMethod:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given clientAuthMethodCodec: JsonValueCodec[ClientAuthMethod] = authlete.EnumCodec.withUnknownCase(
+    given clientAuthMethodCodec: JsonValueCodec[ClientAuthMethod] = authlete.EnumCodec(
       ClientAuthMethod.values,
-      ClientAuthMethod.`unknown_default_open_api`,
       "NONE",
       "CLIENT_SECRET_BASIC",
       "CLIENT_SECRET_POST",
@@ -81,6 +76,5 @@ object PushedAuthorizationResponse:
       "SELF_SIGNED_TLS_CLIENT_AUTH",
       "ATTEST_JWT_CLIENT_AUTH",
       "SPIFFE_JWT",
-      "unknown_default_open_api",
     )
 end PushedAuthorizationResponse

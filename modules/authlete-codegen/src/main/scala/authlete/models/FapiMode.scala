@@ -21,21 +21,18 @@ enum FapiMode:
   case `FAPI2_MESSAGE_SIGNING_AUTH_RES`
   case `FAPI2_MESSAGE_SIGNING_INTROSPECTION_RES`
   case `FAPI2_SECURITY`
-  case `unknown_default_open_api`
 
 object FapiMode:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given fapiModeCodec: JsonValueCodec[FapiMode] = authlete.EnumCodec.withUnknownCase(
+  given fapiModeCodec: JsonValueCodec[FapiMode] = authlete.EnumCodec(
     FapiMode.values,
-    FapiMode.`unknown_default_open_api`,
     "FAPI1_ADVANCED",
     "FAPI1_BASELINE",
     "FAPI2_MESSAGE_SIGNING_AUTH_REQ",
     "FAPI2_MESSAGE_SIGNING_AUTH_RES",
     "FAPI2_MESSAGE_SIGNING_INTROSPECTION_RES",
     "FAPI2_SECURITY",
-    "unknown_default_open_api",
   )
 end FapiMode
 

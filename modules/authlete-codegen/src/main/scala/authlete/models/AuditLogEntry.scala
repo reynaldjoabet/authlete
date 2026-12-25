@@ -40,16 +40,13 @@ object AuditLogEntry:
   enum Status:
     case `completed`
     case `failed`
-    case `unknown_default_open_api`
 
   object Status:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given statusCodec: JsonValueCodec[Status] = authlete.EnumCodec.withUnknownCase(
+    given statusCodec: JsonValueCodec[Status] = authlete.EnumCodec(
       Status.values,
-      Status.`unknown_default_open_api`,
       "completed",
       "failed",
-      "unknown_default_open_api",
     )
 end AuditLogEntry

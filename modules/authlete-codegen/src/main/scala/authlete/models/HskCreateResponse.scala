@@ -29,18 +29,15 @@ object HskCreateResponse:
     case `INVALID_REQUEST`
     case `NOT_FOUND`
     case `SERVER_ERROR`
-    case `unknown_default_open_api`
 
   object Action:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec(
       Action.values,
-      Action.`unknown_default_open_api`,
       "SUCCESS",
       "INVALID_REQUEST",
       "NOT_FOUND",
       "SERVER_ERROR",
-      "unknown_default_open_api",
     )
 end HskCreateResponse

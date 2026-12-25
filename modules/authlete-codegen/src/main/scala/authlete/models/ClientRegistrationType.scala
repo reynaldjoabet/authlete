@@ -20,17 +20,14 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 enum ClientRegistrationType:
   case `AUTOMATIC`
   case `EXPLICIT`
-  case `unknown_default_open_api`
 
 object ClientRegistrationType:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given clientRegistrationTypeCodec: JsonValueCodec[ClientRegistrationType] = authlete.EnumCodec.withUnknownCase(
+  given clientRegistrationTypeCodec: JsonValueCodec[ClientRegistrationType] = authlete.EnumCodec(
     ClientRegistrationType.values,
-    ClientRegistrationType.`unknown_default_open_api`,
     "AUTOMATIC",
     "EXPLICIT",
-    "unknown_default_open_api",
   )
 end ClientRegistrationType
 

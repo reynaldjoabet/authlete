@@ -35,14 +35,12 @@ object BackchannelAuthenticationFailRequest:
     case `SERVER_ERROR`
     case `UNAUTHORIZED_CLIENT`
     case `UNKNOWN_USER_ID`
-    case `unknown_default_open_api`
 
   object Reason:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given reasonCodec: JsonValueCodec[Reason] = authlete.EnumCodec.withUnknownCase(
+    given reasonCodec: JsonValueCodec[Reason] = authlete.EnumCodec(
       Reason.values,
-      Reason.`unknown_default_open_api`,
       "ACCESS_DENIED",
       "EXPIRED_LOGIN_HINT_TOKEN",
       "INVALID_BINDING_MESSAGE",
@@ -52,6 +50,5 @@ object BackchannelAuthenticationFailRequest:
       "SERVER_ERROR",
       "UNAUTHORIZED_CLIENT",
       "UNKNOWN_USER_ID",
-      "unknown_default_open_api",
     )
 end BackchannelAuthenticationFailRequest

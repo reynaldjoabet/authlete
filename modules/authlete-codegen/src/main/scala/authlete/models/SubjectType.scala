@@ -20,17 +20,14 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
 enum SubjectType:
   case `PUBLIC`
   case `PAIRWISE`
-  case `unknown_default_open_api`
 
 object SubjectType:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given subjectTypeCodec: JsonValueCodec[SubjectType] = authlete.EnumCodec.withUnknownCase(
+  given subjectTypeCodec: JsonValueCodec[SubjectType] = authlete.EnumCodec(
     SubjectType.values,
-    SubjectType.`unknown_default_open_api`,
     "PUBLIC",
     "PAIRWISE",
-    "unknown_default_open_api",
   )
 end SubjectType
 

@@ -431,28 +431,22 @@ case class Service(
 object Service:
   enum SupportedSnses:
     case `FACEBOOK`
-    case `unknown_default_open_api`
 
   object SupportedSnses:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given supportedSnsesCodec: JsonValueCodec[SupportedSnses] = authlete.EnumCodec.withUnknownCase(
+    given supportedSnsesCodec: JsonValueCodec[SupportedSnses] = authlete.EnumCodec(
       SupportedSnses.values,
-      SupportedSnses.`unknown_default_open_api`,
       "FACEBOOK",
-      "unknown_default_open_api",
     )
   enum SupportedDeveloperSnses:
     case `FACEBOOK`
-    case `unknown_default_open_api`
 
   object SupportedDeveloperSnses:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given supportedDeveloperSnsesCodec: JsonValueCodec[SupportedDeveloperSnses] = authlete.EnumCodec.withUnknownCase(
+    given supportedDeveloperSnsesCodec: JsonValueCodec[SupportedDeveloperSnses] = authlete.EnumCodec(
       SupportedDeveloperSnses.values,
-      SupportedDeveloperSnses.`unknown_default_open_api`,
       "FACEBOOK",
-      "unknown_default_open_api",
     )
 end Service

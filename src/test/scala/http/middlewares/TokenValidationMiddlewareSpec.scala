@@ -18,9 +18,9 @@ import sttp.client4.testing.BackendStub
 /**
   * Only Authlete's `OK` lets a request through to a protected route.
   *
-  * The generated client reads an `action` it does not know as `unknown_default_open_api` rather
-  * than failing to decode, so the refusal of an action newer than this client is now this
-  * middleware's job. Each test changes only the action Authlete answers with.
+  * The generated client fails to decode an `action` it does not know (`enumUnknownDefaultCase` is
+  * off), and that failure must refuse the request, never let it through. Each test changes only the
+  * action Authlete answers with.
   */
 class TokenValidationMiddlewareSpec extends CatsEffectSuite {
 

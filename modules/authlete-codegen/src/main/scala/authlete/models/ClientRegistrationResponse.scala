@@ -34,14 +34,12 @@ object ClientRegistrationResponse:
     case `OK`
     case `UNAUTHORIZED`
     case `UPDATED`
-    case `unknown_default_open_api`
 
   object Action:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec.withUnknownCase(
+    given actionCodec: JsonValueCodec[Action] = authlete.EnumCodec(
       Action.values,
-      Action.`unknown_default_open_api`,
       "BAD_REQUEST",
       "CREATED",
       "DELETED",
@@ -49,6 +47,5 @@ object ClientRegistrationResponse:
       "OK",
       "UNAUTHORIZED",
       "UPDATED",
-      "unknown_default_open_api",
     )
 end ClientRegistrationResponse

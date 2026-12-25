@@ -40,14 +40,12 @@ object AuthorizationFailRequest:
     case `TEMPORARILY_UNAVAILABLE`
     case `INVALID_SCOPE`
     case `UNAUTHORIZED_CLIENT`
-    case `unknown_default_open_api`
 
   object Reason:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given reasonCodec: JsonValueCodec[Reason] = authlete.EnumCodec.withUnknownCase(
+    given reasonCodec: JsonValueCodec[Reason] = authlete.EnumCodec(
       Reason.values,
-      Reason.`unknown_default_open_api`,
       "UNKNOWN",
       "NOT_LOGGED_IN",
       "MAX_AGE_NOT_SUPPORTED",
@@ -64,6 +62,5 @@ object AuthorizationFailRequest:
       "TEMPORARILY_UNAVAILABLE",
       "INVALID_SCOPE",
       "UNAUTHORIZED_CLIENT",
-      "unknown_default_open_api",
     )
 end AuthorizationFailRequest

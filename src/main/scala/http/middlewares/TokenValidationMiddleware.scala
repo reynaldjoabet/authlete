@@ -537,11 +537,6 @@ object TokenValidationMiddleware {
             case Some(IntrospectionResponse.Action.INTERNAL_SERVER_ERROR) =>
               Left(TokenError.ServiceError(response.resultMessage.getOrElse("Unknown error")))
 
-            // An action Authlete added after this client was generated. Only OK grants access,
-            // so anything this code does not recognise is a refusal, never a pass.
-            case Some(IntrospectionResponse.Action.`unknown_default_open_api`) =>
-              Left(TokenError.ServiceError("Unrecognised action in introspection response"))
-
             case None =>
               Left(TokenError.ServiceError("No action in introspection response"))
           }

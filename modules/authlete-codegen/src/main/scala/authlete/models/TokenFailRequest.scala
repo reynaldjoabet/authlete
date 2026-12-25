@@ -28,20 +28,17 @@ object TokenFailRequest:
     case `INVALID_CLIENT`
     case `UNAUTHORIZED_CLIENT`
     case `INVALID_SCOPE`
-    case `unknown_default_open_api`
 
   object Reason:
     import com.github.plokhotnyuk.jsoniter_scala.core.*
     /** Reads and writes the wire value, given in the order of the cases. */
-    given reasonCodec: JsonValueCodec[Reason] = authlete.EnumCodec.withUnknownCase(
+    given reasonCodec: JsonValueCodec[Reason] = authlete.EnumCodec(
       Reason.values,
-      Reason.`unknown_default_open_api`,
       "UNKNOWN",
       "INVALID_RESOURCE_OWNER_CREDENTIALS",
       "INVALID_TARGET",
       "INVALID_CLIENT",
       "UNAUTHORIZED_CLIENT",
       "INVALID_SCOPE",
-      "unknown_default_open_api",
     )
 end TokenFailRequest

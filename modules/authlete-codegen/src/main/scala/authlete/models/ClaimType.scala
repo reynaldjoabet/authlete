@@ -18,18 +18,15 @@ enum ClaimType:
   case `NORMAL`
   case `AGGREGATED`
   case `DISTRIBUTED`
-  case `unknown_default_open_api`
 
 object ClaimType:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given claimTypeCodec: JsonValueCodec[ClaimType] = authlete.EnumCodec.withUnknownCase(
+  given claimTypeCodec: JsonValueCodec[ClaimType] = authlete.EnumCodec(
     ClaimType.values,
-    ClaimType.`unknown_default_open_api`,
     "NORMAL",
     "AGGREGATED",
     "DISTRIBUTED",
-    "unknown_default_open_api",
   )
 end ClaimType
 

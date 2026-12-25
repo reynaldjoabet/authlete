@@ -28,14 +28,12 @@ enum TokenType:
   case `DEVICE_CODE`
   case `TOKEN_EXCHANGE`
   case `JWT_BEARER`
-  case `unknown_default_open_api`
 
 object TokenType:
   import com.github.plokhotnyuk.jsoniter_scala.core.*
   /** Reads and writes the wire value, given in the order of the cases. */
-  given tokenTypeCodec: JsonValueCodec[TokenType] = authlete.EnumCodec.withUnknownCase(
+  given tokenTypeCodec: JsonValueCodec[TokenType] = authlete.EnumCodec(
     TokenType.values,
-    TokenType.`unknown_default_open_api`,
     "JWT",
     "ACCESS_TOKEN",
     "REFRESH_TOKEN",
@@ -46,7 +44,6 @@ object TokenType:
     "DEVICE_CODE",
     "TOKEN_EXCHANGE",
     "JWT_BEARER",
-    "unknown_default_open_api",
   )
 end TokenType
 
