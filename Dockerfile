@@ -11,7 +11,7 @@
 # version the project pins. The JDK version is what matters, and it must be at least the
 # -java-output-version in scalacOptions (17).
 # Pinned by tag and digest; Dependabot (package-ecosystem: docker) proposes new ones.
-FROM sbtscala/scala-sbt:eclipse-temurin-21.0.13.1_2_2.x@sha256:8aa44b69612929a6f5ab2a5f824e1e65cb982fe469cf32aeba683c59e39f6fb4 AS build
+FROM sbtscala/scala-sbt:eclipse-temurin-27.0.1.0_2.x@sha256:5b7f91ad2c7b85ce381a0a47b6f72a8d2b62a743d3e3d50869348cfea4394607 AS build
 
 WORKDIR /build
 
