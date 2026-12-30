@@ -35,7 +35,7 @@ RUN sbt assembly
 # ---------------------------------------------------------------------------------------------
 # JRE, not JDK: nothing compiles at runtime, and the smaller image carries less to patch.
 # Pinned by tag and digest, like the build stage.
-FROM eclipse-temurin:21.0.13.1_2-jre-jammy@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f AS runtime
+FROM eclipse-temurin:22.0.2_9-jre-jammy@sha256:dbcae8b5dd4d63f81739a538ec2c09797735f04a21d814f9071b62f018326043 AS runtime
 
 # Unprivileged, no home directory, no login shell. The process reads its jar and binds a port; it
 # writes nothing to disk.
