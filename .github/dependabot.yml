@@ -55,3 +55,6 @@ updates:
       - dependencies
     commit-message:
       prefix: build(deps)
+    groups:
+      actions-all:
+        patterns: ["*"]

@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
-      build-hash: ${{ steps.build-hash.outputs.value }}
+      build-files-hash: ${{ steps.hash-build-files.outputs.build-files-hash }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -39,10 +39,10 @@ jobs:
 
       # The one list of files that decide which jars are needed; every cache key uses it.
       - name: Hash build files
-        id: build-hash
+        id: hash-build-files
         env:
-          BUILD_HASH: ${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties') }}
-        run: echo "value=$BUILD_HASH" >> "$GITHUB_OUTPUT"
+          BUILD_FILES_HASH: ${{ hashFiles('*.sbt', 'project/*.sbt', 'project/*.scala', 'project/build.properties') }}
+        run: echo "build-files-hash=$BUILD_FILES_HASH" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -61,18 +61,18 @@ jobs:
       - name: Cache scalafmt and sbt jars
         uses: actions/cache@v6
         with:
-          path: |
+          path: &jar-cache-paths |
             ~/.cache/coursier
             ~/.ivy2/cache
-            ~/.sbt
-          key: sbt-lint-${{ runner.os }}-${{ steps.build-hash.outputs.value }}-${{ hashFiles('.scalafmt.conf') }}
+            ~/.sbt/boot
+          key: sbt-lint-${{ runner.os }}-${{ steps.hash-build-files.outputs.build-files-hash }}-${{ hashFiles('.scalafmt.conf') }}
           restore-keys: sbt-lint-${{ runner.os }}-
 
       - name: Check formatting
         run: sbt -v "scalafmtSbtCheck; scalafmtCheckAll"
 
   build:
-    name: Java ${{ matrix.java }} (${{ matrix.distribution }})
+    name: Java ${{ matrix.java-version }} (${{ matrix.java-distribution }})
 
     needs: lint
     runs-on: ubuntu-latest
@@ -81,10 +81,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-
-        java: ['21', '25']
-
-        distribution: [temurin,zulu]
+        java-version: ['21', '25']
+        java-distribution: [temurin, zulu]
 
     steps:
       - name: Checkout repository
@@ -92,11 +90,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Java ${{ matrix.java }} (${{ matrix.distribution }})
+      - name: Set up Java ${{ matrix.java-version }} (${{ matrix.java-distribution }})
         uses: actions/setup-java@v6
         with:
-          distribution: ${{ matrix.distribution }}
-          java-version: ${{ matrix.java }}
+          distribution: ${{ matrix.java-distribution }}
+          java-version: ${{ matrix.java-version }}
           check-latest: false
 
       - name: Set up sbt
@@ -107,39 +105,49 @@ jobs:
           disk-cache: false
 
       # Jars do not depend on the JDK, so all matrix legs share this entry.
-      - name: Cache dependencies
-        uses: actions/cache@v6
+      - name: Restore dependencies
+        id: restore-dependency-cache
+        uses: actions/cache/restore@v6
         with:
-          path: |
-            ~/.cache/coursier
-            ~/.ivy2/cache
-            ~/.sbt
-          key: sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-hash }}
+          path: *jar-cache-paths
+          key: sbt-deps-${{ runner.os }}-${{ needs.lint.outputs.build-files-hash }}
           restore-keys: sbt-deps-${{ runner.os }}-
 
       # sbt 2 stores task results, such as compiled classes, in ~/.cache/sbt:
       #   v2/ac  (action cache): maps a hash of a task's inputs to its result
       #   v2/cas (content-addressable storage): the output files, named by their own hash
       - name: Restore build cache
-        id: tasks
+        id: restore-task-cache
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/sbt
-          key: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ needs.lint.outputs.build-hash }}-${{ github.sha }}
-          restore-keys: sbt-tasks-${{ runner.os }}-${{ matrix.distribution }}-${{ matrix.java }}-${{ needs.lint.outputs.build-hash }}-
+          key: sbt-tasks-${{ runner.os }}-${{ matrix.java-distribution }}-${{ matrix.java-version }}-${{ needs.lint.outputs.build-files-hash }}-${{ github.sha }}
+          restore-keys: sbt-tasks-${{ runner.os }}-${{ matrix.java-distribution }}-${{ matrix.java-version }}-${{ needs.lint.outputs.build-files-hash }}-
 
       # Compiled code comes from the build cache, but `testFull` always runs every test;
       # plain `test` would skip suites that already passed with the same inputs.
       - name: Compile and test
         run: sbt -v "Test/compile; testFull"
 
+      # Only one matrix job publishes the shared dependency cache.
+      - name: Save dependencies
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          matrix.java-distribution == 'temurin' &&
+          matrix.java-version == '21' &&
+          steps.restore-dependency-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: *jar-cache-paths
+          key: ${{ steps.restore-dependency-cache.outputs.cache-primary-key }}
+
       # Pull requests can read main's entries, so only main needs to save them.
       - name: Save build cache
-        if: github.ref == 'refs/heads/main' && steps.tasks.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/main' && steps.restore-task-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/sbt
-          key: ${{ steps.tasks.outputs.cache-primary-key }}
+          key: ${{ steps.restore-task-cache.outputs.cache-primary-key }}
 
   # The one check to require in branch protection. A failed lint job skips the build
   # jobs, and GitHub counts skipped checks as passed, so anything but success fails here.
@@ -153,8 +161,8 @@ jobs:
       - name: Require every job to succeed
         if: needs.lint.result != 'success' || needs.build.result != 'success'
         env:
-          LINT: ${{ needs.lint.result }}
-          BUILD: ${{ needs.build.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
         run: |
-          echo "::error::Formatting: $LINT, build: $BUILD"
+          echo "::error::Formatting: $LINT_RESULT, build: $BUILD_RESULT"
           exit 1
