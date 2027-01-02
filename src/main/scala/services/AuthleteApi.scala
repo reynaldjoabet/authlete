@@ -3,7 +3,7 @@ package services
 import scala.concurrent.duration.FiniteDuration
 import scala.util.Try
 
-import cats.effect.{Clock, Sync}
+import cats.effect.{Async, Clock}
 import cats.syntax.all.*
 
 import authlete.api.{
@@ -54,7 +54,7 @@ import sttp.model.HeaderNames
   * which the access log already writes anyway, and a sampled failure log is the one that turns out
   * to be missing the call someone needs.
   */
-final class AuthleteApi[F[_]: Sync] private (config: AuthleteConfig, backend: Backend[F]) {
+final class AuthleteApi[F[_]: Async] private (config: AuthleteConfig, backend: Backend[F]) {
 
   import AuthleteApi.*
 
@@ -90,9 +90,16 @@ final class AuthleteApi[F[_]: Sync] private (config: AuthleteConfig, backend: Ba
   def call[A](operation: String, correlationId: Option[CorrelationId])(
       build: Endpoints => Request[Either[ResponseException[String], A]]
   ): F[Either[AuthleteFailure, A]] =
-    Sync[F]
-      .delay(build(endpoints).header(HeaderNames.UserAgent, UserAgent))
-      .flatMap(request => Clock[F].timed(request.send(backend)))
+    Async[F]
+      .delay(
+        build(endpoints)
+          .header(HeaderNames.UserAgent, UserAgent)
+          .followRedirects(false)
+          .readTimeout(config.requestTimeout)
+      )
+      .flatMap(request =>
+        Clock[F].timed(Async[F].timeout(request.send(backend), config.requestTimeout))
+      )
       .flatMap { case (elapsed, response) =>
         val reference = correlationId.fold("unknown")(_.value)
         response.body match {
@@ -103,7 +110,7 @@ final class AuthleteApi[F[_]: Sync] private (config: AuthleteConfig, backend: Ba
                   s"Authlete call slow [$reference] $operation took ${elapsed.toMillis}ms " +
                     s"of a ${config.requestTimeout.toMillis}ms timeout"
                 )
-              else Sync[F].unit
+              else Async[F].unit
             slow.as(result.asRight[AuthleteFailure])
 
           case Left(error) =>
@@ -123,7 +130,7 @@ final class AuthleteApi[F[_]: Sync] private (config: AuthleteConfig, backend: Ba
 
     failure match {
       // Transient on Authlete's side: worth noticing if sustained, not worth paging on one.
-      case AuthleteFailure.Rejected(status, _, _) if status == 429 || status >= 500 =>
+      case AuthleteFailure.Rejected(status, _) if status == 429 || status >= 500 =>
         Log[F].warn(message)
 
       // A 4xx for the API call itself (rather than a 200 carrying an error action) is this
@@ -149,7 +156,7 @@ object AuthleteApi {
     * Building one makes no network call, so a route can be constructed (e.g. to inspect its
     * dispatch tables in a test) without a live backend.
     */
-  def apply[F[_]: Sync](config: AuthleteConfig, backend: Backend[F]): AuthleteApi[F] =
+  def apply[F[_]: Async](config: AuthleteConfig, backend: Backend[F]): AuthleteApi[F] =
     new AuthleteApi[F](config, backend)
 
   /**
@@ -204,10 +211,10 @@ object AuthleteApi {
 enum AuthleteFailure derives CanEqual {
 
   /**
-    * A non-2xx status. `resultCode` and `resultMessage` are Authlete's own diagnosis (e.g.
-    * `A001202`) when the body is an Authlete result; a proxy's error page has neither.
+    * A non-2xx status. Keep only a recognized result code (e.g. `A001202`) when the body is an
+    * Authlete result; discard free text that may echo credentials.
     */
-  case Rejected(status: Int, resultCode: Option[String], resultMessage: Option[String])
+  case Rejected(status: Int, resultCode: Option[String])
 
   /**
     * A body that does not fit the generated model: the OpenAPI spec the client was generated from
@@ -217,8 +224,8 @@ enum AuthleteFailure derives CanEqual {
   case Undecodable(status: Int, reason: String)
 
   def describe: String = this match {
-    case Rejected(status, code, message) =>
-      s"HTTP $status" + code.fold("")(c => s" [$c]") + message.fold("")(m => s" $m")
+    case Rejected(status, code) =>
+      s"HTTP $status" + code.fold("")(c => s" [$c]")
     case Undecodable(status, reason) =>
       s"HTTP $status did not match the generated model ($reason)"
   }
@@ -229,40 +236,16 @@ object AuthleteFailure {
 
   private given JsonValueCodec[Result] = JsonCodecMaker.make
 
-  /**
-    * Longest text from a response carried into a log line.
-    */
-  private val MaxMessageLength = 300
+  private val ResultCode = "[A-Z][0-9]{6}".r
 
   def from(error: ResponseException[String]): AuthleteFailure = error match {
     case ResponseException.UnexpectedStatusCode(body, response) =>
-      val result = Try(readFromString[Result](body)).toOption
-      Rejected(
-        response.code.code,
-        result.flatMap(_.resultCode),
-        result.flatMap(_.resultMessage).map(forLog)
-      )
+      val code = Try(readFromString[Result](body)).toOption.flatMap(_.resultCode)
+      Rejected(response.code.code, code.filter(ResultCode.matches))
 
     case ResponseException.DeserializationException(_, cause, response) =>
-      Undecodable(response.code.code, summarise(cause))
+      // Decoder messages can include response values even before the hex dump.
+      Undecodable(response.code.code, cause.getClass.getSimpleName)
   }
-
-  /**
-    * The decoder's diagnosis without the body. jsoniter appends a hex dump of the input to its
-    * messages, and the input here is an Authlete response -- tokens, codes, user claims -- so only
-    * the first line, up to the dump, is kept.
-    */
-  private def summarise(cause: Exception): String = {
-    val firstLine = Option(cause.getMessage).getOrElse("").linesIterator.nextOption().getOrElse("")
-    val diagnosis = firstLine.stripSuffix(", buf:").stripSuffix(":")
-    forLog(s"${cause.getClass.getSimpleName}: $diagnosis")
-  }
-
-  /**
-    * Bounded and single-line. The text comes from the network, and a line break in it would let
-    * whoever controls the response start a forged log line of their own.
-    */
-  private def forLog(text: String): String =
-    text.map(c => if (c.isControl) ' ' else c).take(MaxMessageLength)
 
 }

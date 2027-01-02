@@ -37,7 +37,9 @@ class AuthleteApiSpec extends CatsEffectSuite {
   test("a 2xx decodes into the generated model, sent with the service token and a User-Agent") {
     val backend = stub
       .whenRequestMatches(request =>
-        request.header(HeaderNames.Authorization).contains("Bearer service-token") &&
+        !request.options.followRedirects && request.options.readTimeout.toNanos == config.requestTimeout.toNanos && request
+          .header(HeaderNames.Authorization)
+          .contains("Bearer service-token") &&
           request.header(HeaderNames.UserAgent).exists(_.startsWith("authlete/"))
       )
       .thenRespondAdjust("""{"action":"OK","responseContent":"{}"}""")
@@ -57,8 +59,7 @@ class AuthleteApiSpec extends CatsEffectSuite {
         Left(
           AuthleteFailure.Rejected(
             401,
-            Some("A001201"),
-            Some("[A001201] /auth/token, TLS is required.")
+            Some("A001201")
           )
         )
       )
@@ -67,12 +68,12 @@ class AuthleteApiSpec extends CatsEffectSuite {
 
   test("text from the response cannot break the log line it is written into") {
     val backend = stub.whenAnyRequest.thenRespondAdjust(
-      """{"resultCode":"A1","resultMessage":"first\nERROR forged line"}""",
+      """{"resultCode":"A1\nforged","resultMessage":"first\nERROR forged line"}""",
       StatusCode.BadRequest
     )
 
     token(backend).map {
-      case Left(failure) => assert(!failure.describe.exists(_.isControl), failure.describe)
+      case Left(failure) => assertEquals(failure.describe, "HTTP 400")
       case other         => fail(s"expected a failure, got $other")
     }
   }
@@ -81,9 +82,7 @@ class AuthleteApiSpec extends CatsEffectSuite {
     val backend =
       stub.whenAnyRequest.thenRespondAdjust("<html>Bad Gateway</html>", StatusCode.BadGateway)
 
-    token(backend).map(result =>
-      assertEquals(result, Left(AuthleteFailure.Rejected(502, None, None)))
-    )
+    token(backend).map(result => assertEquals(result, Left(AuthleteFailure.Rejected(502, None))))
   }
 
   test("an undecodable 2xx is reported without the body it failed on") {
@@ -109,6 +108,18 @@ class AuthleteApiSpec extends CatsEffectSuite {
         endpoints.token.tokenApi(api.serviceId, TokenRequest(parameters = "x"))
       }
       .map(_ => assert(rendered.nonEmpty && !rendered.contains("service-token"), rendered))
+  }
+
+  test("the configured deadline cancels a stalled backend call") {
+    val backend = stub.whenAnyRequest.thenRespondF(_ => IO.never)
+    val api     = AuthleteApi[IO](config.copy(requestTimeout = 100.millis), backend)
+    api
+      .call("token", None)(_.token.tokenApi(api.serviceId, TokenRequest(parameters = "x")))
+      .attempt
+      .map(result =>
+        assert(result.left.exists(_.isInstanceOf[java.util.concurrent.TimeoutException]))
+      )
+      .timeout(3.seconds)
   }
 
   test("a transport failure is raised, for ErrorHandler to answer") {

@@ -27,9 +27,7 @@ object AuthleteClient {
   def resource[F[_]: Async: Network](cfg: AuthleteConfig): Resource[F, Backend[F]] =
     EmberClientBuilder
       .default[F]
-      // Whole-request deadline, not just connect: a connection that establishes and then stalls
-      // mid-response is the case that actually pins resources, and a connect-only timeout misses
-      // it entirely.
+      // Bound the wait for headers. AuthleteApi also times the full send and body read.
       .withTimeout(cfg.requestTimeout)
       .build
       .map(client => Http4sBackend.usingClient(client))
