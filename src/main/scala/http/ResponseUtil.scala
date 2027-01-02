@@ -25,6 +25,17 @@ import org.typelevel.ci.*
   */
 object ResponseUtil {
 
+  // RFC 9449 sections 8 and 9 allow a challenge or a fresh nonce on success.
+  // Validate 1*NQCHAR before promoting JSON text to an HTTP header.
+  def withDpopNonce[F[_]](response: Response[F], nonce: Option[String]): Response[F] =
+    nonce match {
+      case None => response
+      case Some(value)
+          if value.nonEmpty && value.forall(c => c >= '!' && c <= '~' && c != '"' && c != '\\') =>
+        response.putHeaders(Header.Raw(ci"DPoP-Nonce", value))
+      case Some(_) => upstreamFailure[F]
+    }
+
   /**
     * What supplies the response body for a matched action.
     *

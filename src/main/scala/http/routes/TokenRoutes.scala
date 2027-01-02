@@ -120,8 +120,14 @@ final class TokenRoutes[F[_]: Concurrent](
         .map { upstream =>
           upstream match {
             case Right(response) =>
-              ResponseUtil
-                .forAction[F](response.action.map(_.toString), response.responseContent, Mappings)
+              ResponseUtil.withDpopNonce(
+                ResponseUtil.forAction[F](
+                  response.action.map(_.toString),
+                  response.responseContent,
+                  Mappings
+                ),
+                response.dpopNonce
+              )
 
             case Left(_) =>
               ResponseUtil.upstreamFailure[F]

@@ -56,7 +56,7 @@ final class UserInfoRoutes[F[_]: Concurrent](
     // @see <a href="https://openid.net/specs/openid-connect-core-1_0.html#UserInfoRequest"
     //      >OpenID Connect Core 1.0, 5.3.1. UserInfo Request</a>
     case request @ GET -> Root / "userinfo" =>
-      respond(request, ClientAuthentication.bearerToken(request))
+      respond(request, None)
 
     // The userinfo endpoint for {@code POST} method.
     // @see <a href="https://openid.net/specs/openid-connect-core-1_0.html#UserInfoRequest"
@@ -74,14 +74,31 @@ final class UserInfoRoutes[F[_]: Concurrent](
         else
           Option.empty[String].pure[F]
 
-      fromBody.flatMap(body =>
-        respond(request, ClientAuthentication.bearerToken(request).orElse(body))
-      )
+      fromBody.flatMap(body => respond(request, body))
   }
 
-  private def respond(request: Request[F], token: Option[String]): F[Response[F]] =
-    token match {
-      case None =>
+  private def respond(request: Request[F], body: Option[String]): F[Response[F]] = {
+    val authorization = request.headers.get(ci"Authorization").toList.flatMap(_.toList).map(_.value)
+    val proofs        = request.headers.get(ci"DPoP").toList.flatMap(_.toList).map(_.value)
+    def invalid       = ResponseUtil
+      .oauthError[F](
+        Status.BadRequest,
+        "invalid_request",
+        "Invalid or ambiguous access token credentials."
+      )
+      .pure[F]
+
+    (authorization, proofs, body) match {
+      case (List(header), List(proof), None) if header.regionMatches(true, 0, "DPoP ", 0, 5) =>
+        val token = header.drop(5).trim
+        if (token.isEmpty || proof.isBlank || proof.contains(',')) invalid
+        else validate(request, token, Some(proof))
+      case (Nil, Nil, Some(token)) => validate(request, token, None)
+      case (List(_), Nil, None)    =>
+        ClientAuthentication
+          .bearerToken(request)
+          .fold(invalid)(token => validate(request, token, None))
+      case (Nil, Nil, None) =>
         // RFC 6750 3: a request with no credentials gets a bare challenge, with no error code --
         // naming an error would imply a token was supplied and found wanting.
         ResponseUtil
@@ -93,14 +110,18 @@ final class UserInfoRoutes[F[_]: Concurrent](
           )
           .pure[F]
 
-      case Some(accessToken) =>
-        validate(request, accessToken)
+      case _ => invalid
     }
+  }
 
   /**
     * Step one: does this token exist, and what is it allowed to see?
     */
-  private def validate(request: Request[F], accessToken: String): F[Response[F]] =
+  private def validate(
+      request: Request[F],
+      accessToken: String,
+      proof: Option[String]
+  ): F[Response[F]] =
     authleteApi
       .call("userinfo", CorrelationIdMiddleware.get(request)) { endpoints =>
         endpoints.userInfo
@@ -108,7 +129,7 @@ final class UserInfoRoutes[F[_]: Concurrent](
             config.serviceId,
             UserinfoRequest(
               token = accessToken,
-              dpop = request.headers.get(ci"DPoP").map(_.head.value),
+              dpop = proof,
               htm = Some(request.method.name)
             )
           )
@@ -119,7 +140,7 @@ final class UserInfoRoutes[F[_]: Concurrent](
             ResponseUtil.upstreamFailure[F].pure[F]
 
           case Right(response) =>
-            response.action.map(_.toString) match {
+            val result = response.action.map(_.toString) match {
               case Some("OK") =>
                 issue(
                   accessToken,
@@ -131,6 +152,7 @@ final class UserInfoRoutes[F[_]: Concurrent](
               case other =>
                 tokenError(other, response.responseContent).pure[F]
             }
+            result.map(ResponseUtil.withDpopNonce(_, response.dpopNonce))
         }
       }
 
